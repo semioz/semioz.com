@@ -57,9 +57,9 @@
       "id": "swinging-crane-hook",
       "name": "Crane hook",
       "video": {
-        "src": "/kinetic-gym/crane-reference.mp4",
-        "poster": "/kinetic-gym/crane-poster.png",
-        "caption": "Reference demo · level 8 · passed the gate (18 of 20), not a solver rollout"
+        "src": "/kinetic-gym/crane-sol-l8.mp4",
+        "poster": "/kinetic-gym/crane-sol-l8-poster.jpg",
+        "caption": "GPT-6.1 Sol solving level 8 on an unseen seed · replayed from its realtime action log"
       },
       "tasks": [
         {
