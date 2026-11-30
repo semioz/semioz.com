@@ -7,8 +7,8 @@
       "name": "Conveyor picking",
       "video": {
         "src": "/kinetic-gym/conveyor-sol-l1-hd.mp4",
-        "poster": "/kinetic-gym/conveyor-sol-hd-poster.png",
-        "caption": "GPT-6.1 Sol solving level 1 on an unseen seed · replayed from its realtime action log, closer camera"
+        "poster": "/kinetic-gym/conveyor-sol-hd-poster.jpg",
+        "caption": "GPT-6.1 Sol solving level 1 on an unseen seed · replayed from its realtime action log, re-rendered with nicer materials"
       },
       "tasks": [
         {
@@ -59,7 +59,7 @@
       "video": {
         "src": "/kinetic-gym/crane-sol-l8.mp4",
         "poster": "/kinetic-gym/crane-sol-l8-poster.jpg",
-        "caption": "GPT-6.1 Sol solving level 8 on an unseen seed · replayed from its realtime action log"
+        "caption": "GPT-6.1 Sol solving level 8 on an unseen seed · replayed from its realtime action log, re-rendered with nicer materials"
       },
       "tasks": [
         {
@@ -108,9 +108,9 @@
       "id": "robot-aerial-handoff",
       "name": "Humanoid goalkeeper",
       "video": {
-        "src": "/kinetic-gym/humanoid-reference.mp4",
-        "poster": "/kinetic-gym/humanoid-poster.png",
-        "caption": "Reference demo · level 1, goalkeeper · passed the gate (20 of 20), not a solver rollout"
+        "src": "/kinetic-gym/humanoid-sol-l8.mp4",
+        "poster": "/kinetic-gym/humanoid-sol-l8-poster.jpg",
+        "caption": "GPT-6.1 Sol solving level 8 on an unseen seed · replayed from its realtime action log, re-rendered with nicer materials"
       },
       "tasks": [
         {
@@ -159,9 +159,9 @@
       "id": "tilting-marble-maze",
       "name": "Marble maze",
       "video": {
-        "src": "/kinetic-gym/marble-maze-reference.mp4",
-        "poster": "/kinetic-gym/marble-maze-poster.png",
-        "caption": "Reference demo · level 8 · passed the gate (19 of 20), not a solver rollout"
+        "src": "/kinetic-gym/marble-sol-l8.mp4",
+        "poster": "/kinetic-gym/marble-sol-l8-poster.jpg",
+        "caption": "GPT-6.1 Sol solving level 8 on an unseen seed · replayed from its realtime action log, re-rendered with nicer materials"
       },
       "tasks": [
         {
@@ -210,9 +210,9 @@
       "id": "pinball-flipper-control",
       "name": "Pinball",
       "video": {
-        "src": "/kinetic-gym/pinball-reference.mp4",
-        "poster": "/kinetic-gym/pinball-poster.png",
-        "caption": "Reference demo · level 4 · passed the gate (20 of 20), not a solver rollout"
+        "src": "/kinetic-gym/pinball-sol-l8.mp4",
+        "poster": "/kinetic-gym/pinball-sol-l8-poster.jpg",
+        "caption": "GPT-6.1 Sol solving level 8 on an unseen seed, all 10 targets in order · replayed from its realtime action log at 2× speed, re-rendered with nicer materials"
       },
       "tasks": [
         {

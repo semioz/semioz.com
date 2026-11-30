@@ -1,7 +1,7 @@
 ---
 title: "KineticGym: Controlling Robots While the World Keeps Moving"
 description: "Can coding agents control robots while physics keeps running?"
-image: /kinetic-gym/conveyor-sol-hd-poster.png
+image: /kinetic-gym/conveyor-sol-hd-poster.jpg
 draft: true
 topics:
   - robotics
