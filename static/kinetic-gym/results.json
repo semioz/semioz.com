@@ -3,13 +3,80 @@
   "models": [
     {
       "name": "Gemini Neon",
-      "avgApiCostUsdPerEpisode": null,
+      "passkCurves": false,
+      "avgApiCostUsdPerEpisode": 2.961,
       "passAtKPercent": {
-        "conveyor-selective-picking": null,
-        "swinging-crane-hook": null,
-        "robot-aerial-handoff": null,
-        "tilting-marble-maze": null,
-        "pinball-flipper-control": null
+        "conveyor-selective-picking": {
+          "1": 90.6,
+          "3": 100.0,
+          "tasks": 8,
+          "levels": [
+            100.0,
+            100.0,
+            100.0,
+            75.0,
+            83.3,
+            83.3,
+            91.7,
+            91.7
+          ]
+        },
+        "swinging-crane-hook": {
+          "1": 87.5,
+          "tasks": 8,
+          "levels": [
+            100.0,
+            100.0,
+            75.0,
+            100.0,
+            50.0,
+            100.0,
+            75.0,
+            100.0
+          ]
+        },
+        "robot-aerial-handoff": {
+          "1": 90.6,
+          "tasks": 8,
+          "levels": [
+            75.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            75.0,
+            100.0,
+            75.0
+          ]
+        },
+        "tilting-marble-maze": {
+          "1": 84.4,
+          "tasks": 8,
+          "levels": [
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            25.0,
+            50.0
+          ]
+        },
+        "pinball-flipper-control": {
+          "1": 50.0,
+          "tasks": 8,
+          "levels": [
+            50.0,
+            75.0,
+            75.0,
+            50.0,
+            100.0,
+            25.0,
+            25.0,
+            0.0
+          ]
+        }
       }
     },
     {

@@ -1,9 +1,20 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { access, mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 import { buildSite, readContentFile, renderMarkdown } from "../scripts/build.js";
+
+// Chart element counts follow the published results: one curve per measured (model, family), one point per measured k.
+// The pass@k curves skip models marked passkCurves: false; the pass@1 bars do not.
+const publishedModels = JSON.parse(readFileSync(new URL("../static/kinetic-gym/results.json", import.meta.url), "utf8")).models;
+const entriesOf = (models) => models.flatMap((model) => Object.values(model.passAtKPercent).filter(Boolean));
+const bars = entriesOf(publishedModels).length;
+const curveEntries = entriesOf(publishedModels.filter((model) => model.passkCurves !== false));
+const curves = curveEntries.length;
+const points = curveEntries.reduce((sum, entry) => sum + [1, 3, 5].filter((k) => entry[k] !== undefined).length, 0);
+const curveLegend = publishedModels.filter((model) => model.passkCurves !== false).length;
 
 test("readContentFile parses frontmatter and derives slug from filename", async (t) => {
   const root = await mkdtemp(join(tmpdir(), "semihb-test-"));
@@ -373,8 +384,8 @@ test("pass@k embed renders curves without a heatmap or disclaimer badges", () =>
   const html = renderMarkdown("[[passk-results]]");
   assert.match(html, /id="model-results"/);
   assert.equal((html.match(/class="passk-family"/g) || []).length, 5);
-  assert.equal((html.match(/data-passk-series=/g) || []).length, 10);
-  assert.equal((html.match(/data-passk-point=/g) || []).length, 30);
+  assert.equal((html.match(/data-passk-series=/g) || []).length, curves);
+  assert.equal((html.match(/data-passk-point=/g) || []).length, points);
   assert.doesNotMatch(html, /Overall pass@k/);
   assert.doesNotMatch(html, /passk-heatmap|role="tablist"/);
   assert.doesNotMatch(html, /tower/i);
@@ -382,18 +393,17 @@ test("pass@k embed renders curves without a heatmap or disclaimer badges", () =>
   assert.doesNotMatch(html, /passk-intro|These charts use illustrative placeholder values/);
   assert.match(html, /GPT-6\.1 Sol/);
   assert.match(html, /DeepSeek V4\.1 Flash/);
-  assert.match(html, /Gemini Neon/);
-  assert.doesNotMatch(html, /<title>Gemini Neon:/);
+  assert.doesNotMatch(html, /Gemini Neon/);
   assert.doesNotMatch(renderMarkdown("```text\n[[passk-results]]\n```"), /id="model-results"/);
 });
 
 test("pass@k curves expose hover and keyboard focus targets without toggle state", () => {
   const html = renderMarkdown("[[passk-results]]");
-  assert.equal((html.match(/<button[^>]*data-passk-focus=/g) || []).length, 3 + 30);
+  assert.equal((html.match(/<button[^>]*data-passk-focus=/g) || []).length, curveLegend + points);
   assert.doesNotMatch(html, /aria-pressed=/);
-  assert.equal((html.match(/<g[^>]*data-passk-focus=/g) || []).length, 10);
-  assert.equal((html.match(/class="passk-hit"/g) || []).length, 10);
-  assert.equal((html.match(/data-passk-focus=/g) || []).length, 3 + 30 + 10);
+  assert.equal((html.match(/<g[^>]*data-passk-focus=/g) || []).length, curves);
+  assert.equal((html.match(/class="passk-hit"/g) || []).length, curves);
+  assert.equal((html.match(/data-passk-focus=/g) || []).length, curveLegend + points + curves);
   assert.match(html, /class="passk-legend" role="group" aria-label="Highlight a model"/);
 });
 
@@ -457,6 +467,16 @@ test("pass@k rendering rejects missing families, invalid percentages and decreas
   const decreasing = structuredClone(fixture);
   decreasing.models[0].passAtKPercent["conveyor-selective-picking"][1] = 70;
   assert.throws(() => renderPasskResults(decreasing), /non-decreasing/);
+  const pass1Only = structuredClone(fixture);
+  delete pass1Only.models[0].passAtKPercent["conveyor-selective-picking"][3];
+  delete pass1Only.models[0].passAtKPercent["conveyor-selective-picking"][5];
+  assert.doesNotThrow(() => renderPasskResults(pass1Only));
+  const pass3Drop = structuredClone(pass1Only);
+  pass3Drop.models[0].passAtKPercent["conveyor-selective-picking"][3] = 0;
+  assert.throws(() => renderPasskResults(pass3Drop), /non-decreasing/);
+  const noPass1 = structuredClone(fixture);
+  delete noPass1.models[0].passAtKPercent["conveyor-selective-picking"][1];
+  assert.throws(() => renderPasskResults(noPass1), /percentages/);
   assert.throws(() => renderPasskResults({ ...fixture, dummy: "true" }), /dummy/);
   const duplicate = structuredClone(fixture);
   duplicate.models[1].name = ` ${duplicate.models[0].name} `;
@@ -604,7 +624,7 @@ test("diagram images break out of the column and keep plain images unchanged", (
 test("episodes-solved embed draws one pass@1 bar per measured model and family, with no cross-family average", () => {
   const html = renderMarkdown("[[passk-overall]]");
   assert.equal((html.match(/<tr><th scope="row">/g) || []).length, 5);
-  assert.equal((html.match(/class="passk-bar passk-series-/g) || []).length, 10);
+  assert.equal((html.match(/class="passk-bar passk-series-/g) || []).length, bars);
   assert.match(html, /passk-legend-item passk-series-0"><i aria-hidden="true"><\/i>Gemini Neon/);
   assert.match(html, /Conveyor picking is single-shot/);
 });

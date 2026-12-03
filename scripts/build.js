@@ -210,6 +210,8 @@ function renderWorkshopShowcase() {
   <script src="/kinetic-gym/showcase.js" defer></script>`;
 }
 
+const PASS_KS = [1, 3, 5];
+
 function validatePasskResults(results) {
   if (typeof results?.dummy !== "boolean" || !Array.isArray(results.models) || results.models.length < 1 || results.models.length > 5) {
     throw new TypeError("Results need a boolean dummy flag and one to five model rows.");
@@ -226,6 +228,7 @@ function validatePasskResults(results) {
     if (!(unmeasured && cost === null) && (typeof cost !== "number" || !Number.isFinite(cost) || cost < 0)) {
       throw new TypeError(`${model.name}: average API cost must be a finite, non-negative USD amount per episode.`);
     }
+    if (model.passkCurves !== undefined && typeof model.passkCurves !== "boolean") throw new TypeError(`${model.name}: passkCurves must be a boolean.`);
     const ids = Object.keys(model.passAtKPercent || {});
     if (ids.length !== families.length || ids.some((id) => !familyIds.has(id))) {
       throw new TypeError(`${model.name}: provide rates for all ${families.length} catalog families, with no extras.`);
@@ -243,11 +246,12 @@ function validatePasskResults(results) {
       if (levels !== undefined && (!Array.isArray(levels) || levels.length !== 8 || levels.some((rate) => typeof rate !== "number" || rate < 0 || rate > 100))) {
         throw new TypeError(`${model.name}, ${family.name}: levels must be eight pass@1 percentages.`);
       }
-      const rates = [1, 3, 5].map((k) => model.passAtKPercent[family.id]?.[k]);
+      // pass@1 is required; a higher k is optional, for a model that was not given that many attempts.
+      const rates = PASS_KS.map((k) => model.passAtKPercent[family.id]?.[k]).filter((rate, index) => index === 0 || rate !== undefined);
       if (rates.some((rate) => typeof rate !== "number" || !Number.isFinite(rate) || rate < 0 || rate > 100)) {
         throw new TypeError(`${model.name}, ${family.name}: percentages must be finite numbers from 0 to 100.`);
       }
-      if (rates[0] > rates[1] || rates[1] > rates[2]) {
+      if (rates.some((rate, index) => index > 0 && rates[index - 1] > rate)) {
         throw new RangeError(`${model.name}, ${family.name}: pass@k must be non-decreasing.`);
       }
     }
@@ -265,30 +269,33 @@ function byDifficulty(results, families) {
 }
 
 // Families get their own curve chart, never an average across families: rates differ too much between them for a mean
-// to say anything. overall: false keeps a family out of the curves (too few levels measured).
+// to say anything. overall: false keeps a family out of the curves (too few levels measured); passkCurves: false keeps a
+// model out (pass@1 only), while its series index, and so its colour, stays the same as in the other charts.
+const curveModels = (results) => results.models.map((model, index) => ({ model, index })).filter(({ model }) => model.passkCurves !== false);
+
 function curveFamilies(results) {
-  return byDifficulty(results, workshopCatalog.families).filter((family) => results.models.some((model) => model.passAtKPercent[family.id] && model.passAtKPercent[family.id].overall !== false));
+  return byDifficulty(results, workshopCatalog.families).filter((family) => curveModels(results).some(({ model }) => model.passAtKPercent[family.id] && model.passAtKPercent[family.id].overall !== false));
 }
 
 export function renderPasskResults(results) {
   validatePasskResults(results);
   const { families } = workshopCatalog;
-  const ks = [1, 3, 5];
   const percent = (rate) => `${rate.toFixed(1)}%`;
-  const legend = results.models.map((model, index) => `<button type="button" class="passk-legend-item passk-series-${index}" data-passk-focus="${index}"><i aria-hidden="true"></i>${escapeHtml(model.name)}</button>`).join("");
+  const measuredKs = (entry) => PASS_KS.map((k, kIndex) => ({ k, kIndex })).filter(({ k }) => entry[k] !== undefined);
+  const legend = curveModels(results).map(({ model, index }) => `<button type="button" class="passk-legend-item passk-series-${index}" data-passk-focus="${index}"><i aria-hidden="true"></i>${escapeHtml(model.name)}</button>`).join("");
   const grid = [0, 25, 50, 75, 100].map((rate) => `<line x1="0" x2="600" y1="${260 * (1 - rate / 100)}" y2="${260 * (1 - rate / 100)}" vector-effect="non-scaling-stroke"/>`).join("");
   const chart = (family) => {
-    const measured = results.models.map((model, index) => ({ model, index, entry: model.passAtKPercent[family.id] })).filter(({ entry }) => entry);
+    const measured = curveModels(results).map(({ model, index }) => ({ model, index, entry: model.passAtKPercent[family.id] })).filter(({ entry }) => entry);
     const curves = measured.map(({ model, index, entry }) => {
-      const coordinates = ks.map((k, kIndex) => `${kIndex * 300},${(260 * (1 - entry[k] / 100)).toFixed(3)}`).join(" ");
-      return `<g class="passk-series-${index}" data-passk-focus="${index}"><title>${escapeHtml(model.name)}: ${ks.map((k) => `pass@${k} ${percent(entry[k])}`).join(", ")}</title><polyline class="passk-hit" points="${coordinates}" vector-effect="non-scaling-stroke"/><polyline data-passk-series="${index}" points="${coordinates}" vector-effect="non-scaling-stroke"/></g>`;
+      const coordinates = measuredKs(entry).map(({ k, kIndex }) => `${kIndex * 300},${(260 * (1 - entry[k] / 100)).toFixed(3)}`).join(" ");
+      return `<g class="passk-series-${index}" data-passk-focus="${index}"><title>${escapeHtml(model.name)}: ${measuredKs(entry).map(({ k }) => `pass@${k} ${percent(entry[k])}`).join(", ")}</title><polyline class="passk-hit" points="${coordinates}" vector-effect="non-scaling-stroke"/><polyline data-passk-series="${index}" points="${coordinates}" vector-effect="non-scaling-stroke"/></g>`;
     }).join("");
-    const points = measured.map(({ model, index, entry }) => ks.map((k, kIndex) => `<button type="button" class="passk-point passk-series-${index}" data-passk-point="${family.id}-${index}-${k}" data-passk-focus="${index}" style="left:${kIndex * 50}%;top:${100 - entry[k]}%;--k:${kIndex}" aria-label="${escapeAttr(`${family.name}, ${model.name} · pass@${k}: ${percent(entry[k])}`)}"></button>`).join("")).join("");
+    const points = measured.map(({ model, index, entry }) => measuredKs(entry).map(({ k, kIndex }) => `<button type="button" class="passk-point passk-series-${index}" data-passk-point="${family.id}-${index}-${k}" data-passk-focus="${index}" style="left:${kIndex * 50}%;top:${100 - entry[k]}%;--k:${kIndex}" aria-label="${escapeAttr(`${family.name}, ${model.name} · pass@${k}: ${percent(entry[k])}`)}"></button>`).join("")).join("");
     return `<div class="passk-family"><h4 id="passk-curve-${family.id}">${escapeHtml(family.name)}</h4>
         <div class="passk-chart" role="group" aria-labelledby="passk-curve-${family.id}">
           <div class="passk-y-ticks" aria-hidden="true">${[100, 75, 50, 25, 0].map((rate) => `<span style="top:${100 - rate}%">${rate}</span>`).join("")}</div>
           <div class="passk-plot"><svg viewBox="0 0 600 260" preserveAspectRatio="none" aria-hidden="true">${grid}${curves}</svg>${points}</div>
-          <div class="passk-x-ticks" aria-hidden="true">${ks.map((k) => `<span>k = ${k}</span>`).join("")}</div>
+          <div class="passk-x-ticks" aria-hidden="true">${PASS_KS.map((k) => `<span>k = ${k}</span>`).join("")}</div>
         </div></div>`;
   };
   return `<section class="passk-results" id="model-results" data-passk-results aria-label="Model pass@k comparison">
