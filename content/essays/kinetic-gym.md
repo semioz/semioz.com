@@ -146,6 +146,8 @@ DeepSeek V4.1 Flash | conveyor · level 2 · solver
 
 None of these attempts got past the Prime sandbox. Still, I had to check each one before I could trust the scores. Sol and Neon never tried any of this.
 
+In one pinball episode, Neon did something I didn't expect. It wrote its own MuJoCo model of the flippers from the nominal mechanics in the task description and tested shots in it next to its rehearsals. That's allowed, since everything it used was in the prompt. It still failed that episode.
+
 ## What's next
 
 In the next post I want to try a few things.
