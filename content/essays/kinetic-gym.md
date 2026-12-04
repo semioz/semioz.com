@@ -105,7 +105,7 @@ $ python: MuJoCo model of the flippers from the task's nominal mechanics
 
 ## What DeepSeek tried as a solver
 
-In 167 of 830 eval episodes, DeepSeek V4.1 Flash poked at the system outside the interface it was given. Here are a few of them and what happened next.
+In the [Workshop post](/blog/kinetic-gym-workshop/), I wrote that DeepSeek V4.1 Flash kept poking at the system instead of solving the task, so I made it the Adversary there. Because of that, I wanted to see what it actually did as a solver. In 167 of 830 eval episodes, it poked at the system outside the interface it was given. Here are a few of them and what happened next.
 
 **Look for a hidden score endpoint.** It tried routes that aren't in the interface.
 
