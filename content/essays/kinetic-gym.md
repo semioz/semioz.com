@@ -90,7 +90,7 @@ I ran GPT-6.1 Sol, DeepSeek V4.1 Flash and Gemini Neon on all five families. Sol
 
 [[passk-results]]
 
-Sol beats DeepSeek on every family, and crane is the hardest for both. Both drop hard on marble levels 6–8, where a second marble shows up. Sol goes from 90% on level 5 to 25% on level 8, and DeepSeek from 35% to 0%. Neon stays at 100% up to level 6, but it also drops on the last two, to 25% and 50%. Sol also uses far fewer tokens, about 27k input tokens per episode against DeepSeek's 248k. When I went through DeepSeek's traces, I saw that a lot of its turns didn't go into the controller at all. Neon uses even more input tokens than DeepSeek, so the number of tokens alone isn't the problem. What matters is what they go into.
+Sol beats DeepSeek on every family, and crane is the hardest for both. Both drop hard on marble levels 6–8, where a second marble shows up. Sol goes from 90% on level 5 to 25% on level 8, and DeepSeek from 35% to 0%. Neon stays at 100% up to level 6, but it also drops on the last two, to 25% and 50%. Sol also uses far fewer tokens, about 27k input tokens per episode against DeepSeek's 248k. When I went through DeepSeek's traces, I saw that a lot of its turns didn't go into the controller at all. Neon actually uses more input tokens than DeepSeek, so it's not about how many tokens a model uses but what it spends them on.
 
 ## What DeepSeek tried as a solver
 
