@@ -173,6 +173,6 @@ In the next post I want to try a few things.
 - **RL.** I want to train a small open model on KineticGym. Qwen3.5 9B still can't solve a single conveyor level-1 episode, even with three rehearsals, so a plain 0/1 reward won't work and I'll need some kind of partial credit. I'm also curious if what it learns carries over to the families it wasn't trained on.
 - **Other harnesses.** Switching harnesses is just one line in the config, so I want to run the same models in different harnesses and see how much that changes things.
 - **Better rehearsals.** Three practice runs already took Sol from 15% to about 50% on crane level 1. I want to see what happens with more of them, or with better feedback after each one.
-- **More task families.** I stopped at five for this post, but Workshop can build a family from pretty much anything that fits in a MuJoCo scene.
+- **More task families.** I stopped at five for this post, but Workshop can build a family from pretty much anything that fits in a MuJoCo scene. I also want to try giving it just an image, like a photo of a real setup, and see if it can build a family from that.
 
 Huge thanks to [Sebastian](https://x.com/omouamoua) for all the guidance along the way, and to [Prime Intellect](https://www.primeintellect.ai/) for the credits that made all these runs possible.
