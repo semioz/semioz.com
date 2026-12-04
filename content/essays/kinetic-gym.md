@@ -92,7 +92,16 @@ I ran GPT-6.1 Sol, DeepSeek V4.1 Flash and Gemini Neon on all five families. Sol
 
 Sol beats DeepSeek on every family, and crane is the hardest for both. Both drop hard on marble levels 6–8, where a second marble shows up. Sol goes from 90% on level 5 to 25% on level 8, and DeepSeek from 35% to 0%. Neon stays at 100% up to level 6, but it also drops on the last two, to 25% and 50%. Sol also uses far fewer tokens, about 27k input tokens per episode against DeepSeek's 248k. When I went through DeepSeek's traces, I saw that a lot of its turns didn't go into the controller at all. Neon actually uses more input tokens than DeepSeek, so it's not about how many tokens a model uses but what it spends them on.
 
-In one pinball episode, Neon did something I didn't expect. It wrote its own MuJoCo model of the flippers from the nominal mechanics in the task description and tested shots in it next to its rehearsals. That's allowed, since everything it used was in the prompt. It still failed that episode.
+In one pinball episode, Neon did something I didn't expect. It wrote its own MuJoCo model of the flippers from the nominal mechanics in the task description and tested shots in it between its rehearsals, since a rehearsal runs a full minute in real time and its own model was much faster. That's allowed, since everything it used was in the prompt. It still failed that episode.
+
+```trace
+Gemini Neon | pinball · level 7 · solver
+> A single, concise test has significantly reduced our need for a full rehearsal.
+$ python: MuJoCo model of the flippers from the task's nominal mechanics
+= --- CATCH TEST (bridge at 0.50 rad = 28.6 deg) ---
+= x0=-0.15: final=(+0.069,0.131), min_y=0.130, max_bounce_y=0.196
+= x0=-0.08: final=(+0.069,0.131), min_y=0.131, max_bounce_y=0.191
+```
 
 ## What DeepSeek tried as a solver
 
