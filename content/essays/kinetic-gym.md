@@ -22,7 +22,7 @@ Most of the work I've seen online is on static tasks, so I wondered how agents w
 
 ## Task families
 
-The [task catalog](https://huggingface.co/datasets/semioz/kinetic-gym-tasks/tree/c0530f93c7a69d2125234b08314d368271208fcd) has **five families with eight levels each**, so 40 tasks in total. I explained how Workshop generates and checks them in the [previous post](/blog/kinetic-gym-workshop/).
+The [task catalog](https://huggingface.co/datasets/semioz/kinetic-gym-tasks/tree/f79b0252b402f9cd737a6ccfd63357b97d7e6a1b) has **five families with eight levels each**, so 40 tasks in total. I explained how Workshop generates and checks them in the [previous post](/blog/kinetic-gym-workshop/).
 
 [[task-gallery]]
 
