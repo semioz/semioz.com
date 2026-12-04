@@ -82,6 +82,8 @@ So I added rehearsals. Before the scored episode, the agent can try its controll
 
 ## Results
 
+I ran GPT-6.1 Sol, DeepSeek V4.1 Flash and Gemini Neon on all five families. Sol and DeepSeek got 5 attempts per task and Neon got 1 (3 on conveyor), so Neon only has pass@1 and isn't in the pass@k curves. Neon is ahead on 4 of 5 families. The biggest gap is on crane, 87.5% against 19.2%. Most of it comes from getting the hook through the eye: Neon did it in 31 of 32 episodes, Sol in 63 of 160. Pinball is the one family where Sol stays ahead. Neon is also by far the most expensive, about $3 per episode against Sol's $0.13.
+
 [[passk-overall]]
 
 [[passk-levels]]

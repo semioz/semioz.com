@@ -334,7 +334,7 @@ export function renderPasskLevels(results) {
   };
   return `<section class="passk-results passk-levels" data-passk-results aria-label="Success rate by level">
     <figure class="passk-card"><figcaption><h3>Success rate by level</h3><span class="passk-tag">pass@1 · held-out test seeds</span></figcaption>
-      <p class="passk-lede">Levels are designed to get harder from 1 to 8, but each one changes a different part of the task, like speed, rules, clutter or timing. So a later level can turn out easier for a model than an earlier one. With 20 episodes per level, small bumps are mostly noise.</p>
+      <p class="passk-lede">Levels are designed to get harder from 1 to 8, but each one changes a different part of the task, like speed, rules, clutter or timing. So a later level can turn out easier for a model than an earlier one. With 20 episodes per level (4 for Neon), small bumps are mostly noise.</p>
       <div class="passk-legend" role="group" aria-label="Highlight a model">${legend}</div>
       <div class="passk-families">${byDifficulty(results, workshopCatalog.families).map(chart).join("")}</div>
     </figure>
@@ -360,7 +360,7 @@ export function renderPasskOverall(results) {
     <figure class="passk-card"><figcaption><h3>Success rate by task family</h3><span class="passk-tag">pass@1 · held-out test seeds</span></figcaption>
       <div class="passk-legend">${legend}</div>
       <table class="passk-bars" aria-label="Share of scored episodes solved (%) by task family and model"><tbody>${rows}</tbody></table>
-      <p class="passk-chart-note passk-footnote">Up to 160 scored episodes per family and model, from 8 levels, 4 seeds and 5 attempts each. Conveyor picking is single-shot, but the other families allow three rehearsals before each scored episode.</p>
+      <p class="passk-chart-note passk-footnote">Up to 160 scored episodes per family and model, from 8 levels, 4 seeds and 5 attempts each. Gemini Neon has one attempt per task (three on conveyor picking). Conveyor picking is single-shot, but the other families allow three rehearsals before each scored episode.</p>
     </figure>
   </section>`;
 }
