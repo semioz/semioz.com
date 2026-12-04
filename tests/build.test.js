@@ -592,7 +592,8 @@ test("Workshop post stands alone while KineticGym retains its solver traces and 
   assert.doesNotMatch(main.html, /class="workshop-architecture"|What can go wrong/);
   assert.match(main.html, /What DeepSeek tried as a solver/);
   assert.match(main.html, /167 of 830 eval episodes/);
-  assert.equal((main.html.match(/<figure class="trace">/g) || []).length, 6);
+  assert.equal((main.html.match(/<figure class="trace">/g) || []).length, 7);
+  assert.match(main.html, /<strong>Gemini Neon<\/strong><span class="trace-context">pinball · level 7 · solver<\/span>/);
   assert.match(main.html, /data-passk-results/);
   assert.match(main.html, /data-task-gallery/);
   assert.doesNotMatch(main.html, /data-workshop-showcase/);
