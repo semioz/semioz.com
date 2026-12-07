@@ -44,7 +44,7 @@ robot.start()         # Start the realtime episode.
 robot.act(action)     # Set the command the robot applies from the next control tick on.
 ```
 
-The simulation is paused until `start()` is called, so the agent can look at the scene and get its code ready. Once it starts, physics doesn't pause anymore. The agent never touches MuJoCo directly, because that would give away hidden state like object positions. It has to figure that out from what it sees in the cameras and from its sensors (like joint positions and velocities).
+The simulation is initially frozen, allowing the agent to inspect the environment and prepare its code. It is then unfrozen (when `start()` is called). The agent never communicates directly with MuJoCo to avoid being exposed to the simulation's hidden state (e.g. the positions of the objects) and must infer it from the camera and sensor (e.g. joint angles and velocities) inputs instead.
 
 The controller is a normal user process inside the agent's sandbox and only talks to the simulator through `robot.py`. The simulator is a root-only service running next to it, and it scores the episode itself when it ends, so you can't change the outcome by printing something or writing it to disk.
 
