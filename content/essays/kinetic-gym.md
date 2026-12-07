@@ -46,7 +46,7 @@ robot.act(action)     # Set the command the robot applies from the next control 
 
 The simulation is initially frozen, allowing the agent to inspect the environment and prepare its code. It is then unfrozen (when `start()` is called). The agent never communicates directly with MuJoCo to avoid being exposed to the simulation's hidden state (e.g. the positions of the objects) and must infer it from the camera and sensor (e.g. joint angles and velocities) inputs instead.
 
-The controller is a normal user process inside the agent's sandbox and only talks to the simulator through `robot.py`. The simulator is a root-only service running next to it, and it scores the episode itself when it ends, so you can't change the outcome by printing something or writing it to disk.
+The controller lives as a normal user process in the agent sandbox, communicating with the simulator only via `robot.py`. The simulator, on the other hand, is a root-only service process that runs side-by-side and it evaluates the episode score by itself (and thus it is not possible to manipulate the result by printing or writing to disk).
 
 The API is open-ended, so any strategy that goes through it is allowed, even using joint angles or forces instead of the camera. What's not allowed is reading the simulator's files, its process or the seed, or using a different action set than the one the family gives. For example, in conveyor the agent sends a hand position and a built-in controller moves the arm there, but in crane it sends raw joint targets, so it has to write its own inverse kinematics.
 
