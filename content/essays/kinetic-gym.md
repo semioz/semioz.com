@@ -78,7 +78,7 @@ The hook went through the eye but it never carried the load. Sol didn't find out
 
 In NVIDIA's [ASPIRE](https://arxiv.org/abs/2607.00272), the model fixes its code from execution traces or looks at the world after every step, so the world waits for the model. [PACT](https://aryanmadhavverma.com/posts/language-models-are-becoming-robot-orchestrators/), a really cool project by another resident (I'd recommend reading it), works the same way. In KineticGym the world doesn't wait. The physics runs in real time, so the controller has to be ready before the episode starts.
 
-So I added rehearsals. Before the scored episode, the agent can try its controller on up to three practice seeds of the same level, separate from the test seeds. Each rehearsal is a new episode, so the scene resets every time. After each one it sees if it succeeded and why it failed ("robot collided with table, load block or eye"), but never the hidden parameters. The scored episode still runs once. With three rehearsals, Sol's level-1 crane score went from 15% to about 50%.
+So I added rehearsals. Before the scored episode, the agent can try its controller on up to three practice seeds of the same level (the number is configurable), separate from the test seeds. Each rehearsal is a new episode, so the scene resets every time. After each one it sees if it succeeded and why it failed ("robot collided with table, load block or eye"), but never the hidden parameters. The scored episode still runs once. With three rehearsals, Sol's level-1 crane score went from 15% to about 50%.
 
 ## Results
 
