@@ -30,7 +30,7 @@ The [task catalog](https://huggingface.co/datasets/semioz/kinetic-gym-tasks/tree
 
 KineticGym is a [verifiers](https://github.com/PrimeIntellect-ai/verifiers) environment, so the sandbox, the robot, the budget and the reward all live in one place. I can use the same code for evals and for RL with prime-rl, and it works with any coding harness, switching is a one-line change in the config.
 
-For the evals I use [Prime Agent](https://github.com/PrimeIntellect-ai/prime-agent) as the harness. It gives each model a shell where it can write and run Python. Those programs get camera images, sensors and controls through `robot.py`, and the agent builds its own helpers and controllers on top.
+For the evals I use [Prime Agent](https://github.com/PrimeIntellect-ai/prime-agent) as the harness (v0.10.7 for Neon, v0.10.2 for the others). It gives each model a shell where it can write and run Python. Those programs get camera images, sensors and controls through `robot.py`, and the agent builds its own helpers and controllers on top.
 
 All models run with high reasoning effort and Prime Agent's default RLM max depth of 2, and get 100 turns, 600k tokens and 30 minutes per episode.
 
@@ -82,7 +82,7 @@ So I added rehearsals. Before the scored episode, the agent can try its controll
 
 ## Results
 
-I ran GPT-6.1 Sol, DeepSeek V4.1 Flash and Gemini Neon on all five families, all with Prime Agent (v0.10.7 for Neon, v0.10.2 for the others). Sol and DeepSeek got 5 attempts per task and Neon got 1 (3 on conveyor), so Neon only has pass@1 and isn't in the pass@k curves. Neon is ahead on 4 of 5 families. The biggest gap is on crane, 87.5% against 19.2%. Most of it comes from getting the hook through the eye: Neon did it in 31 of 32 episodes, Sol in 63 of 160. Pinball is the one family where Sol stays ahead. Neon is also by far the most expensive, about $3 per episode against Sol's $0.13.
+I ran GPT-6.1 Sol, DeepSeek V4.1 Flash and Gemini Neon on all five families. Sol and DeepSeek got 5 attempts per task and Neon got 1 (3 on conveyor), so Neon only has pass@1 and isn't in the pass@k curves. Neon is ahead on 4 of 5 families. The biggest gap is on crane, 87.5% against 19.2%. Most of it comes from getting the hook through the eye: Neon did it in 31 of 32 episodes, Sol in 63 of 160. Pinball is the one family where Sol stays ahead. Neon is also by far the most expensive, about $3 per episode against Sol's $0.13.
 
 [[passk-overall]]
 
