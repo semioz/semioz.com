@@ -30,7 +30,7 @@ The [task catalog](https://huggingface.co/datasets/semioz/kinetic-gym-tasks/tree
 
 KineticGym is a [verifiers](https://github.com/PrimeIntellect-ai/verifiers) environment, so the sandbox, the robot, the budget and the reward all live in one place. I can use the same code for evals and for RL with prime-rl, and trying another harness is possible with just a one-line change in the config.
 
-For the evals I use [Prime Agent](https://github.com/PrimeIntellect-ai/prime-agent) as the harness. It gives each model a shell where it can write and run Python. Those programs get camera images, sensors and controls through `robot.py`, and the agent builds its own helpers and controllers on top.
+For the evals I use [Prime Agent](https://github.com/PrimeIntellect-ai/prime-agent) as the harness (v0.10.7 for Neon and v0.10.2 for others). It gives each model a shell where it can write and run Python. Those programs get camera images, sensors and controls through `robot.py`, and the agent builds its own helpers and controllers on top.
 
 All models run with high reasoning effort and Prime Agent's default RLM max depth of 2, and get 100 turns, 600k tokens and 30 minutes per episode.
 
