@@ -19,6 +19,8 @@ Take the conveyor family: objects come down a belt past a Panda arm, and the ins
 
 [[conveyor-levels]]
 
+The values for each level were picked by the agent that built the family, not by me.
+
 On level 1, the first test seed sends the belt at 0.057 m/s and asks for the yellow cubes. The second test seed is still level 1, but it asks for the blue ones, 8th and 11th, among different distractors. On level 8 the first test seed asks for small blue cubes in bin A and large yellow cubes in bin B, among 16 objects with cylinders and size lookalikes.
 
 [[seed-examples]]
