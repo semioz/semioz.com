@@ -44,7 +44,7 @@ robot.start()         # Start the realtime episode.
 robot.act(action)     # Set the command the robot applies from the next control tick on.
 ```
 
-The simulation is initially frozen, allowing the agent to inspect the environment and prepare its code. It is then unfrozen (when `start()` is called). The agent never communicates directly with MuJoCo to avoid being exposed to the simulation's hidden state (e.g. the positions of the objects) and must infer it from the camera and sensor (e.g. joint angles and velocities) inputs instead.
+The simulation is initially frozen, allowing the agent to inspect the environment and prepare its code. It is then unfrozen (when `start()` is called) and never pauses again. The agent never communicates directly with MuJoCo to avoid being exposed to the simulation's hidden state (e.g. the positions of the objects) and must infer it from the camera and sensor (e.g. joint angles and velocities) inputs instead.
 
 The controller lives as a normal user process in the agent sandbox, communicating with the simulator only via `robot.py`. The simulator, on the other hand, is a root-only service process that runs side-by-side and it evaluates the episode score by itself (and thus it is not possible to manipulate the result by printing or writing to disk).
 
