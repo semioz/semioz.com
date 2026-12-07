@@ -52,7 +52,7 @@ The API is open-ended, so any strategy that goes through it is allowed, even usi
 
 In practice, the agent doesn't send actions step by step. Instead it writes a controller, a function `act(obs)` in `solution.py` that `run_controller.py` calls at the task's control rate with the time, sensor data and latest camera frames. The controller is just a Python program with its own state, so it can keep a plan and update it every tick as new frames come in, while still sending one action per tick like a real robot.
 
-If `act()` takes longer than 20 ms, the physics doesn't wait for it. The robot keeps applying the last command, and the next call gets the latest state. This happens a lot. In about three quarters of Sol's runs, at least one tick took longer than 20 ms.
+If `act()` takes longer than one control period (20 ms here, but it isn't fixed: each family sets its own, from 10 ms in pinball to 50 ms in marble maze), the physics doesn't wait for it. The robot keeps applying the last command, and the next call gets the latest state. This happens a lot. In about three quarters of Sol's runs, at least one tick took longer than 20 ms.
 
 Below is the controller GPT-6.1 Sol wrote for conveyor level 1, where it has to put two yellow objects in the bin without knowing how fast the belt is moving or when the objects show up. On the left is the agent's camera view. Camera frames come in at 5 Hz (grey marks), while `act()` is called every 20 ms and keeps acting on the last thing it saw. Sol came up with the states on the right itself, I didn't give them.
 
