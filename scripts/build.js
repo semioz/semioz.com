@@ -77,7 +77,7 @@ export function renderMarkdown(markdown) {
       continue;
     }
 
-    const embed = { "[[workshop-showcase]]": renderWorkshopShowcase, "[[task-gallery]]": renderTaskGallery, "[[passk-results]]": () => renderPasskResults(passkResults), "[[passk-overall]]": () => renderPasskOverall(passkResults), "[[passk-levels]]": () => renderPasskLevels(passkResults), "[[workshop-architecture]]": renderWorkshopArchitecture, "[[pipeline]]": renderPipeline, "[[seed-examples]]": renderSeedExamples, "[[conveyor-levels]]": renderConveyorLevels, "[[level-ladder]]": renderLevelLadder, "[[marble-blind]]": renderMarbleBlind, "[[crane-fail]]": renderCraneFail, "[[controller-replay]]": renderControllerReplay }[line.trim()];
+    const embed = { "[[workshop-showcase]]": renderWorkshopShowcase, "[[task-gallery]]": renderTaskGallery, "[[passk-results]]": () => renderPasskResults(passkResults), "[[passk-overall]]": () => renderPasskOverall(passkResults), "[[passk-levels]]": () => renderPasskLevels(passkResults), "[[passk-cost]]": () => renderPasskCost(passkResults), "[[workshop-architecture]]": renderWorkshopArchitecture, "[[pipeline]]": renderPipeline, "[[seed-examples]]": renderSeedExamples, "[[conveyor-levels]]": renderConveyorLevels, "[[level-ladder]]": renderLevelLadder, "[[marble-blind]]": renderMarbleBlind, "[[crane-fail]]": renderCraneFail, "[[controller-replay]]": renderControllerReplay }[line.trim()];
     if (embed) {
       flushParagraph();
       flushList();
@@ -361,6 +361,43 @@ export function renderPasskOverall(results) {
       <div class="passk-legend">${legend}</div>
       <table class="passk-bars" aria-label="Share of scored episodes solved (%) by task family and model"><tbody>${rows}</tbody></table>
       <p class="passk-chart-note passk-footnote">Up to 160 scored episodes per family and model, from 8 levels, 4 seeds and 5 attempts each. Gemini Neon has one attempt per task (three on conveyor picking). Conveyor picking is single-shot, but the other families allow three rehearsals before each scored episode.</p>
+    </figure>
+  </section>`;
+}
+
+// pass@1 of every family against the model's average API cost per episode, on a log axis.
+// Cost is only known per model, so each model is one column with a dot per family.
+export function renderPasskCost(results) {
+  validatePasskResults(results);
+  const [low, high] = [0.05, 5];
+  const x = (usd) => (Math.log10(usd / low) / Math.log10(high / low)) * 100;
+  const families = byDifficulty(results, workshopCatalog.families);
+  const models = results.models.map((model, index) => ({ model, index })).filter(({ model }) => model.avgApiCostUsdPerEpisode);
+  const legend = models.map(({ model, index }) => `<span class="passk-legend-item passk-series-${index}"><i aria-hidden="true"></i>${escapeHtml(model.name)} · $${model.avgApiCostUsdPerEpisode.toFixed(2)}</span>`).join("");
+  const grid = [0, 25, 50, 75, 100].map((rate) => `<line x1="0" x2="600" y1="${260 * (1 - rate / 100)}" y2="${260 * (1 - rate / 100)}" vector-effect="non-scaling-stroke"/>`).join("");
+  // Dots sit at the model's cost; only near-equal rates (within 2 points) are nudged sideways so both stay visible.
+  const columns = models.map(({ model, index }) => {
+    const dots = families.map((family) => ({ family, rate: model.passAtKPercent[family.id]?.[1] })).filter(({ rate }) => rate !== undefined).sort((a, b) => a.rate - b.rate);
+    const center = x(model.avgApiCostUsdPerEpisode);
+    let side = 1;
+    dots.forEach((dot, i) => {
+      dot.left = center;
+      if (i && dot.rate - dots[i - 1].rate < 2) { dot.left = center + side * 0.8; side = -side; }
+    });
+    return { model, index, center, dots };
+  });
+  const ranges = columns.map(({ index, center, dots }) => `<line class="passk-cost-range passk-series-${index}" x1="${center * 6}" x2="${center * 6}" y1="${260 * (1 - dots.at(-1).rate / 100)}" y2="${260 * (1 - dots[0].rate / 100)}" vector-effect="non-scaling-stroke"/>`).join("");
+  const points = columns.map(({ model, index, dots }) => dots.map(({ family, rate, left }) => `<span class="passk-point passk-series-${index}" tabindex="0" style="left:${left.toFixed(3)}%;top:${100 - rate}%" aria-label="${escapeAttr(`${family.name}, ${model.name}: ${rate.toFixed(1)}% at $${model.avgApiCostUsdPerEpisode.toFixed(2)} per episode`)}"></span>`).join("")).join("");
+  const ticks = [0.1, 0.3, 1, 3].map((usd) => `<span style="left:${x(usd)}%">$${usd}</span>`).join("");
+  return `<section class="passk-results passk-cost" aria-label="Success rate against cost per episode">
+    <figure class="passk-card"><figcaption><h3>Success rate against cost</h3><span class="passk-tag">pass@1 · held-out test seeds</span></figcaption>
+      <div class="passk-legend">${legend}</div>
+      <div class="passk-chart" role="group" aria-label="pass@1 per task family against average API cost per episode">
+        <div class="passk-y-ticks" aria-hidden="true">${[100, 75, 50, 25, 0].map((rate) => `<span style="top:${100 - rate}%">${rate}</span>`).join("")}</div>
+        <div class="passk-plot"><svg viewBox="0 0 600 260" preserveAspectRatio="none" aria-hidden="true">${grid}${ranges}</svg>${points}</div>
+        <div class="passk-x-ticks passk-cost-ticks" aria-hidden="true">${ticks}</div>
+      </div>
+      <p class="passk-chart-note passk-footnote">One dot per task family. Cost is the model's average API cost per scored episode across all families, on a log scale.</p>
     </figure>
   </section>`;
 }

@@ -559,3 +559,6 @@ h1 {
 @media (max-width: 640px) { .cr-stage { grid-template-columns: 1fr; } .cr-phases li { grid-template-columns: 4.6rem 1fr; } }
 
 .trace-avatar:has(img[src$="openai.svg"]) { background: #0d0d0d; }
+.passk-cost-ticks { position: relative; }
+.passk-cost-ticks span { position: absolute; transform: translateX(-50%); }
+.passk-plot .passk-cost-range { opacity: .35; stroke: var(--series-color); stroke-dasharray: none; stroke-width: 2; }

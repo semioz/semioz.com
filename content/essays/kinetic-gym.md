@@ -52,7 +52,7 @@ The API is open-ended, so any strategy that goes through it is allowed, even usi
 
 In practice, the agent doesn't send actions step by step. Instead it writes a controller, a function `act(obs)` in `solution.py` that `run_controller.py` calls at the task's control rate with the time, sensor data and latest camera frames. The controller is just a Python program with its own state, so it can keep a plan and update it every tick as new frames come in, while still sending one action per tick like a real robot.
 
-If `act()` takes longer than one control period (20 ms here, but it isn't fixed: each family sets its own, from 10 ms in pinball to 50 ms in marble maze), the physics doesn't wait for it. The robot keeps applying the last command, and the next call gets the latest state. This happens a lot. In about three quarters of Sol's runs, at least one tick took longer than 20 ms.
+If `act()` takes more than one period (20 ms in this case, but it may vary from 10 ms in the pinball family to 50 ms in the marble maze family), the update of the state is not delayed; the same command is applied and the next time `act()` is called, the state is the most recent one. This situation occurs frequently (in Sol's runs, this happens at least once in about 75% of them).
 
 Below is the controller GPT-6.1 Sol wrote for conveyor level 1, where it has to put two yellow objects in the bin without knowing how fast the belt is moving or when the objects show up. On the left is the agent's camera view. Camera frames come in at 5 Hz (grey marks), while `act()` is called every 20 ms and keeps acting on the last thing it saw. Sol came up with the states on the right itself, I didn't give them.
 
@@ -85,6 +85,8 @@ So I added rehearsals. Before the scored episode, the agent can try its controll
 I ran GPT-6.1 Sol, DeepSeek V4.1 Flash and Gemini Neon on all five families, all with Prime Agent (v0.10.7 for Neon, v0.10.2 for the others). Sol and DeepSeek got 5 attempts per task and Neon got 1 (3 on conveyor), so Neon only has pass@1 and isn't in the pass@k curves. Neon is ahead on 4 of 5 families. The biggest gap is on crane, 87.5% against 19.2%. Most of it comes from getting the hook through the eye: Neon did it in 31 of 32 episodes, Sol in 63 of 160. Pinball is the one family where Sol stays ahead. Neon is also by far the most expensive, about $3 per episode against Sol's $0.13.
 
 [[passk-overall]]
+
+[[passk-cost]]
 
 [[passk-levels]]
 
