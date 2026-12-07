@@ -54,7 +54,7 @@ In practice, the agent doesn't send actions step by step. Instead it writes a co
 
 If `act()` takes more than one period (20 ms in this case, but it may vary from 10 ms in the pinball family to 50 ms in the marble maze family), the update of the state is not delayed; the same command is applied and the next time `act()` is called, the state is the most recent one. This situation occurs frequently (in Sol's runs, this happens at least once in about 75% of them).
 
-Below is the controller GPT-6.1 Sol wrote for conveyor level 1, where it has to put two yellow objects in the bin without knowing how fast the belt is moving or when the objects show up. On the left is the agent's camera view. Camera frames come in at 5 Hz (grey marks), while `act()` is called every 20 ms and keeps acting on the last thing it saw. Sol came up with the states on the right itself, I didn't give them.
+The figure below shows the controller written by GPT-6.1 Sol for the conveyor level 1, where two yellow objects need to be dropped into the bin without knowing the belt speed and when they arrive. The camera view seen by the agent is on the left. The frames are received at 5 Hz (indicated by the grey ticks), while `act()` is called every 20 ms and the action is based on the last observed frame. The states shown on the right are Sol's own invention (I didn't supply them).
 
 [[controller-replay]]
 
