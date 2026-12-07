@@ -99,7 +99,7 @@ Since these families are about seeing and reacting under time pressure, a policy
 
 When solving the tasks, solver agents never sees the scene or the success check. It writes an `act(obs)` program that gets the task text, the robot's sensors (like joint angles) and camera images every tick, and returns the next action while the physics keeps running. I'll go into the solver setup in more detail in the next post.
 
-Anything the program does through this interface is fair: reading joint angles, timing its moves, using the physics. Cheating would be reading things it shouldn't see, like the scene file or the success check, and the program has no access to those. So if a blind policy wins, I take it as a sign that the task doesn't need the skill I'm trying to measure, and I change the task.
+This interface is fully open, so the policy is allowed to do whatever it wants (e.g. inspect the joint angles, time the actions, make use of the physics). The policy is not allowed to cheat by accessing information that it should not have, such as the scene file or the function that verifies success. However, if the policy is blind and still winning, then the assumption is that the task is not a proper test of the desired abilities, and so the task is revised.
 
 ## Choosing the Adversary
 
