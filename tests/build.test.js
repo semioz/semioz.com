@@ -586,8 +586,8 @@ test("Workshop distinguishes qualified snapshots, redesigns and incomplete attac
 test("Workshop post stands alone while KineticGym retains its solver traces and results", async () => {
   const main = await readContentFile(join(import.meta.dirname, "../content/essays/kinetic-gym.md"));
   const workshop = await readContentFile(join(import.meta.dirname, "../content/essays/kinetic-gym-workshop.md"));
-  assert.equal(main.draft, true);
-  assert.equal(workshop.draft, true);
+  assert.equal(main.draft, false);
+  assert.equal(workshop.draft, false);
   assert.match(main.html, /href="\/blog\/kinetic-gym-workshop\/"/);
   assert.doesNotMatch(main.html, /class="workshop-architecture"|What can go wrong/);
   assert.match(main.html, /What DeepSeek tried as a solver/);
