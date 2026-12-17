@@ -1,5 +1,5 @@
 ---
-title: "Generating Robotics Tasks with KineticGym Workshop"
+title: "How agents build RL tasks in MuJoCo"
 description: "How coding agents build and stress-test MuJoCo task families."
 date: 2026-12-08T00:00:00+00:00
 image: /kinetic-gym/seeds/l8-s2000000.jpg
