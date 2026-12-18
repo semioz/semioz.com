@@ -237,6 +237,7 @@ h1 {
 
 .prose { color: var(--text); }
 .article .prose { font-size: 18px; }
+.article .prose > :is(p, ul, ol, blockquote, h2, h3) { font-family: "Merriweather", Georgia, serif; }
 .prose h2, .prose h3 { color: var(--strong); line-height: 1.25; margin: 2.3em 0 .75em; }
 .prose h2 { font-size: 1.48rem; }
 .prose h3 { font-size: 1.14rem; }

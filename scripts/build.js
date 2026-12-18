@@ -857,7 +857,7 @@ function layout({ title, description, main, stylesheet = "/styles.css", noindex 
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y=".9em" font-size="90">👾</text></svg>')}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800${preview.type === "article" ? "&amp;family=Merriweather:ital,opsz,wght@0,18..144,400..800;1,18..144,400..800" : ""}&amp;display=swap">
   <link rel="stylesheet" href="${escapeAttr(stylesheet)}">
 </head>
 <body>

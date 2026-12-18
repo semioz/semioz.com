@@ -110,9 +110,10 @@ test("articles generate Contents from Markdown headings and retain wide images",
   }
 });
 
-test("site uses Manrope as its primary typeface", async () => {
+test("the site uses Manrope for UI and Merriweather for article text", async () => {
   const css = await readFile(new URL("../src/styles.css", import.meta.url), "utf8");
   assert.match(css, /font-family:\s*"Manrope", sans-serif/);
+  assert.match(css, /\.article \.prose > :is\(p, ul, ol, blockquote, h2, h3\)\s*\{[^}]*font-family:\s*"Merriweather", Georgia, serif/);
 });
 
 test("article prose text uses theme variables for light-mode readability", async () => {
@@ -186,6 +187,8 @@ Post body.
   assert.doesNotMatch(index, /class="post-accent"/);
   assert.match(index, /href="https:\/\/www\.linkedin\.com\/in\/semioz\/" aria-label="LinkedIn"/);
   assert.match(index, /family=Manrope:/);
+  assert.doesNotMatch(index, /family=Merriweather:/);
+  assert.match(post, /family=Merriweather:/);
   for (const html of [index, post, writing]) {
     assert.match(html, /<html lang="en" data-theme="light">/);
     assert.match(html, /localStorage\.getItem\("theme"\) \|\| "light"/);
