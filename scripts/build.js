@@ -5,6 +5,7 @@ import { basename, dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import hljs from "highlight.js";
 import katex from "katex";
+import { renderPreviewCard } from "./preview-card.js";
 import workshopCatalog from "../static/kinetic-gym/families.json" with { type: "json" };
 import passkResults from "../static/kinetic-gym/results.json" with { type: "json" };
 
@@ -665,11 +666,20 @@ export async function buildSite({ rootDir = process.cwd(), outDir = join(rootDir
     text: post.body,
   }))));
 
+  for (const post of resolvedPosts) {
+    // Inlined rather than linked so the drawing follows the page theme.
+    post.art = await readFile(join(rootDir, "src", "art", `${post.slug}.svg`), "utf8").catch((error) => {
+      if (error.code !== "ENOENT") throw error;
+      return "";
+    });
+  }
+
   await writePage(join(outDir, "index.html"), renderIndex(publishedPosts, about, stylesheet));
   await writePage(join(outDir, "writing", "index.html"), renderWriting(publishedPosts, stylesheet));
 
   for (const post of resolvedPosts) {
     await writePage(join(outDir, "blog", post.slug, "index.html"), renderPost(post, stylesheet));
+    if (!post.image) await writeFile(join(outDir, "blog", post.slug, "preview.png"), renderPreviewCard({ ...post, site: SITE.title }));
     // Posts used to live under /essays/; keep those links working.
     await writePage(join(outDir, "essays", post.slug, "index.html"), renderRedirect(`/blog/${post.slug}/`));
   }
@@ -769,7 +779,8 @@ function renderPostRows(posts) {
     <span class="post-title">${escapeHtml(post.title)}</span>
     ${post.description ? `<span class="post-description">${escapeHtml(post.description)}</span>` : ""}
   </span>
-  <span class="post-meta"><span style="color:${topicColor(topic)}">${escapeHtml(topic)}</span> · ${formatDate(post)}</span>
+  <span class="post-meta"><span style="color:${topicColor(topic)}">${escapeHtml(topic)}</span> · ${formatDate(post)}</span>${post.art ? `
+  <span class="post-art" aria-hidden="true">${post.art}</span>` : ""}
 </a>`;
     })
     .join("\n");
@@ -832,7 +843,7 @@ function renderPost(post, stylesheet) {
     stylesheet,
     description: post.description || SITE.description,
     noindex: post.draft,
-    preview: { title: post.title, path: `/blog/${post.slug}/`, image: post.image, type: "article" },
+    preview: { title: post.title, path: `/blog/${post.slug}/`, image: post.image || `/blog/${post.slug}/preview.png`, type: "article" },
     main: `<article class="article">
   ${contents}
   <header class="article-header">
@@ -840,6 +851,7 @@ function renderPost(post, stylesheet) {
     <h1>${escapeHtml(post.title)}</h1>
     ${post.description ? `<p class="article-description">${escapeHtml(post.description)}</p>` : ""}
   </header>
+  ${post.art ? `<figure class="article-art">${post.art}</figure>` : ""}
   <div class="prose">${post.html}</div>
 </article>${contents ? '\n<script src="/contents.js" defer></script>' : ""}`,
   });
@@ -881,7 +893,7 @@ function layout({ title, description, main, stylesheet = "/styles.css", noindex 
         <button class="search-toggle" type="button" data-search-toggle aria-label="Search articles" aria-keyshortcuts="Meta+K Control+K" title="Search (⌘K / Ctrl+K)">
           <span aria-hidden="true">⌘+K</span>
         </button>
-        <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark theme" title="Switch theme">◑</button>
+        <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark theme" title="Switch theme"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="sun"><circle cx="12" cy="12" r="4.6"/><path d="M12 1.8v2.6M12 19.6v2.6M1.8 12h2.6M19.6 12h2.6M4.8 4.8l1.8 1.8M17.4 17.4l1.8 1.8M4.8 19.2l1.8-1.8M17.4 6.6l1.8-1.8"/></g><path class="moon" d="M20.2 14.6A8.6 8.6 0 0 1 9.4 3.8a8.6 8.6 0 1 0 10.8 10.8Z"/></svg></button>
       </nav>
     </header>
     <main>${main}</main>
@@ -891,7 +903,6 @@ function layout({ title, description, main, stylesheet = "/styles.css", noindex 
     const setTheme = (theme) => {
       document.documentElement.dataset.theme = theme;
       localStorage.setItem("theme", theme);
-      toggle.textContent = theme === "dark" ? "◐" : "◑";
       toggle.setAttribute("aria-label", theme === "dark" ? "Switch to light theme" : "Switch to dark theme");
     };
     setTheme(document.documentElement.dataset.theme || "light");

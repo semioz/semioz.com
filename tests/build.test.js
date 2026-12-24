@@ -151,6 +151,8 @@ test("buildSite writes the expected minimal routes and copies static assets", as
   await writeFile(join(root, "CNAME"), "semioz.com\n");
   await writeFile(join(root, "static", "first.png"), "fake image");
   await writeFile(join(root, "static", ".DS_Store"), "junk");
+  await mkdir(join(root, "src", "art"), { recursive: true });
+  await writeFile(join(root, "src", "art", "first-post.svg"), "<svg></svg>");
   await writeFile(
     join(root, "content", "about.md"),
     `+++
@@ -181,8 +183,11 @@ Post body.
   const post = await readFile(join(root, "public", "blog", "first-post", "index.html"), "utf8");
   const oldLink = await readFile(join(root, "public", "essays", "first-post", "index.html"), "utf8");
   assert.match(post, /<meta property="og:url" content="https:\/\/semioz\.com\/blog\/first-post\/">/);
-  assert.match(post, /<meta property="og:image" content="https:\/\/semioz\.com\/images\/semihport\.jpg">/);
-  assert.match(post, /<meta name="twitter:card" content="summary">/);
+  assert.match(post, /<meta property="og:image" content="https:\/\/semioz\.com\/blog\/first-post\/preview\.png">/);
+  assert.match(post, /<meta name="twitter:card" content="summary_large_image">/);
+  const card = await readFile(join(root, "public", "blog", "first-post", "preview.png"));
+  assert.deepEqual([card.readUInt32BE(16), card.readUInt32BE(20)], [1200, 630]);
+  assert.match(index, /<meta property="og:image" content="https:\/\/semioz\.com\/images\/semihport\.jpg">/);
   assert.match(oldLink, /http-equiv="refresh" content="0; url=\/blog\/first-post\/"/);
   const writing = await readFile(join(root, "public", "writing", "index.html"), "utf8");
   const asset = await readFile(join(root, "public", "first.png"), "utf8");
@@ -206,7 +211,8 @@ Post body.
   assert.match(index, /<section class="section-heading"><span class="section-index">RECENT WRITINGS<\/span><\/section>/);
   assert.match(index, /href="\/blog\/first-post\/"/);
   assert.match(index, /aug 13, 2025/);
-  assert.match(post, /Post body/);
+  assert.match(post, /<figure class="article-art"><svg><\/svg><\/figure>\s*<div class="prose"><p>Post body/);
+  for (const html of [index, writing]) assert.match(html, /<span class="post-art" aria-hidden="true"><svg><\/svg><\/span>\s*<\/a>/);
   assert.match(index, /I’m Semih Berkay Ozturk, a software engineer focused on RL\/post-training and distributed systems/);
   assert.match(index, /href="\/writing\/">writing<\/a>/);
   assert.match(index, /⌘\+K/);

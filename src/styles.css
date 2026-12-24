@@ -87,6 +87,8 @@ a:hover { color: var(--strong); }
 
 .theme-toggle:hover, .search-toggle:hover { color: var(--strong); }
 .search-toggle { display: flex; align-items: center; }
+.theme-toggle svg { display: block; fill: currentColor; height: 22px; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 2; width: 22px; }
+:root[data-theme="light"] .moon, :root:not([data-theme="light"]) .sun { display: none; }
 
 .search-dialog {
   background: var(--bg);
@@ -187,6 +189,37 @@ body:has(.search-dialog[open]) { overflow: hidden; }
 .post-title { display: block; color: var(--strong); font-size: 1.22rem; font-weight: 800; line-height: 1.35; }
 .post-description { display: block; color: var(--muted); font-size: .86rem; line-height: 1.45; margin-top: 6px; }
 .post-meta { color: var(--muted); font-size: .9rem; font-weight: 700; white-space: nowrap; }
+.post-art { display: none; }
+
+/* Pointing at a post swaps its date for its drawing, which plays out the idea of the post. Parts are timed by --i. */
+@media (hover: hover) and (min-width: 721px) {
+  .post-row { position: relative; }
+  .post-meta, .post-art { transition: opacity .2s; }
+  .post-art { display: block; opacity: 0; pointer-events: none; position: absolute; right: 0; top: 50%; transform: translateY(-50%); width: 156px; }
+  .post-art svg { display: block; height: auto; width: 100%; }
+  .post-row:is(:hover, :focus-visible) .post-art { opacity: 1; }
+  .post-row:is(:hover, :focus-visible):has(.post-art) .post-meta { opacity: 0; }
+}
+
+@media (hover: hover) and (min-width: 721px) and (prefers-reduced-motion: no-preference) {
+  .post-row:is(:hover, :focus-visible) {
+    .art-step { animation: art-appear .2s calc(var(--i) * 70ms) both; }
+    .art-sun { animation: art-sunrise .7s .85s cubic-bezier(.2, .8, .3, 1) both; }
+    .art-credit { animation: art-appear .3s 1.6s both; }
+    .art-arm { animation: art-reach .5s .1s cubic-bezier(.3, 0, .2, 1) both; transform-origin: 126px 54px; }
+    .art-rise { animation: art-rise .3s calc(var(--i) * 90ms) cubic-bezier(.2, .8, .3, 1) both; }
+    .art-drop { animation: art-drop .45s .6s cubic-bezier(.5, 0, .8, .6) both; }
+    .art-late { animation: art-appear .4s .5s both; }
+    .art-evict { animation: art-evict .7s .15s cubic-bezier(.3, 0, .2, 1) both; }
+  }
+}
+
+@keyframes art-appear { from { opacity: 0; } }
+@keyframes art-sunrise { from { transform: translateY(48px); } }
+@keyframes art-reach { from { transform: rotate(75deg); } }
+@keyframes art-rise { from { opacity: 0; transform: translateY(12px); } }
+@keyframes art-drop { from { opacity: 0; transform: translateY(-60px); } }
+@keyframes art-evict { from { transform: translateY(47px); } }
 
 .article {
   font-size: .94rem;
@@ -234,6 +267,8 @@ h1 {
   line-height: 1.65;
   margin: 22px 0 0;
 }
+.article-art { margin: 0 auto 40px; max-width: 420px; }
+.article-art svg { display: block; height: auto; width: 100%; }
 
 .prose { color: var(--text); }
 .article .prose { font-size: 18px; }
