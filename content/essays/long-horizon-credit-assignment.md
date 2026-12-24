@@ -2,67 +2,92 @@
 title: "Understanding long-horizon credit assignment through robotics"
 description: "Learning from delayed rewards in robot control"
 date: 2026-12-20T14:59:00+00:00
-draft: true
+draft: false
 topics:
   - rl
   - robotics
   - agents
 ---
 
-As you're trying to grab the coffee, the delivery robot twists its wrist, causing it to tilt and spill the coffee. From observing the final second of the interaction, you might have thought you could have corrected the wrist twisting motion. But looking back ten minutes earlier, you would have noticed that the robot grabbed the middle of the cup, precisely where your hand would have grasped it. If it had grabbed the cup lower, it could have presented the coffee to you upright.
+Your coffee delivery robot brings your coffee, but as you reach for it, it flips the coffee into your hand. If you only look at the last part, you'd say the problem was the wrist. But go back ten minutes to when it picked up the cup from the coffee shop: it picked up the cup in the middle, where you'll pick it up. If it had picked up the cup lower down, you wouldn't have spilled your coffee.
 
 ## What is long-horizon credit assignment?
 
-For example, let's imagine that we give the robot a reward of 1 if the robot is successful, and 0 if it fails. This way, the reward captures the outcome of the task. The problem of figuring out which actions led to a greater or lower probability of success is called [temporal credit assignment](https://arxiv.org/abs/2312.01072). The robot has to learn over ~30,000 actions, performed at a rate of 50 control steps per second, between the time it grasps the cup and the time it spills it! Imagine that we record the state of the simulation right before the robot turns the wrist, including the finger configuration and the movement of the coffee.
+In this problem, if you get your coffee, the robot gets a reward of 1, and if it spills, it gets 0. The reward is a signal of how successful the delivery was, but it doesn't tell you why. Figuring out which steps increased or decreased the probability of success is known as [temporal credit assignment](https://arxiv.org/abs/2312.01072). It's a difficult problem, especially as the task gets longer.
 
-We could then replay the final second from this snapshot many times, each time changing the first action in the sequence, but using the same policy in subsequent steps. For example, let's imagine that when the robot acts as it normally does, it succeeds 10% of the time. If the robot is forced to rotate its wrist in this situation, it succeeds 30% of the time. Thus, taking the action of rotating the wrist in this situation has an **advantage** of \(0.30 - 0.10 = +0.20\). This means that even with the forced wrist rotation, the robot still spills the coffee seven times out of ten.
+Say the robot runs at 50 control steps per second and the delivery takes ten minutes. That's about 30,000 actions to attribute to the same reward.
 
-With just one reward at the end of the episode, and no discounting, we could obtain the following estimate of the policy gradient in a single episode:
+Let's look at the wrist. Say we save the simulation right before the wrist flips, with the finger and coffee positions and velocities. Then we can replay that last second many times, trying different first actions and then following the same policy for the rest of the time. If the normal success rate at this point is 10%, but the success rate is 30% when we force a wrist flip, then we can calculate the **advantage** of flipping the wrist:
+
+$$
+0.30 - 0.10 = +0.20
+$$
+
+So flipping the wrist is a good thing, even if it still fails 70% of the time. But the robot doesn't get to look at this during training. It just gets one reward at the end of the episode. With no discounting, its estimate of the policy gradient is:
 
 $$
 \hat g = \sum_{t=0}^{T-1} \bigl(R - V(s_t)\bigr)\,\nabla_\theta \log \pi_\theta(a_t \mid s_t)
 $$
 
-Each action gets a weight equal to the final reward \(R\) minus the policy's usual chance of success from that state, \(V(s_t)\). On a failed delivery, the wrist turn gets \(0 - 0.10 = -0.10\). So even with a perfect baseline, seven out of ten updates give the turn the wrong sign.
+Each step is weighted by the difference between the final reward and the policy's usual success rate from that state, \(R - V(s_t)\). If it spills the coffee, the wrist flip gets \(0 - 0.10 = -0.10\). So even with a perfect baseline, it will be updated away from flipping the wrist 7 out of 10 times!
 
-Now try the same experiment at the coffee shop. Suppose holding the cup lower improves the handoff success rate from 80% to 90% once the robot reaches your door. But the pavement is icy and only one in ten attempts makes it that far, regardless of grip.
-
-The ten-point advantage at the door shrinks to a single percentage point over the full trip: 9% versus 8%. It would take about **6,200 independent trips per grip** for that gap to be twice the standard error of the difference.
+The grip is an even more difficult problem. Let's say the success rate at your door would be 90% instead of 80% if it picked up the cup lower. But due to an icy sidewalk, it only makes it to your door 1/10th of the time, regardless of grip. So the lower grip's advantage is diluted across the entire trip to 9% versus 8%. You'd need about **6,200 samples per grip** for the difference to be twice the standard error.
 
 ## A possible solution: explanatory world models
 
-[Beyond Temporal Proximity](https://arxiv.org/abs/2610.13504v1) uses a language model to look back over a trajectory and identify earlier events that plausibly explain the outcome. The **explanatory world model (EWM)** assigns a weight to each selected event. The training algorithm then redistributes the reward according to those weights before computing advantages.
+[Beyond Temporal Proximity](https://arxiv.org/abs/2610.13504v1) uses a language model as an **explanatory world model (EWM)**: it looks back over a trajectory and explains the result. For a result \(p\), the output is a list of earlier events that plausibly caused it, each with a weight between 0 and 1. Events with very low weights are discarded, which leaves the set \(C_p\). For each event \(c\) in \(C_p\), we compute:
 
-The paper tests this idea on games and recommenders. I wanted to see which decisions a model would pick out of a robot's motor commands.
+$$
+m_c = m\,\frac{w_{p,c}}{\sum_{c' \in C_p} w_{p,c'}}
+$$
 
-In [KineticGym’s crane task](/blog/kinetic-gym/#section-3), the robot has to guide a hook through a metal eye by the time the hoist starts at 16 seconds. The hook then has to carry the load.
+where \(m\) is the reward of the result and \(w_{p,c}\) is the weight of event \(c\). The shares sum to exactly \(m\), meaning that we moved the reward backwards in time but did not change the total. This process can be repeated for the individual events, up to a pre-defined depth.
+
+The paper applies this to games and recommenders. I wanted to see what it does with the action sequences of a robot, so I chose the [crane task from KineticGym](/blog/kinetic-gym/#section-3). The robot has to carefully place a hook into a metal eye before a hoist starts pulling at 16 seconds. The hook then has to carry the load.
 
 [[crane-fail]]
 
-By 14 seconds the hook has slipped free, two seconds before the hoist even starts. The final reward of zero tells us the lift failed, but not which earlier decision to revisit: the angle of the hook as it entered the eye or the moment the gripper opened.
+In this run, the hook slips out of the eye by 14 seconds. The reward is 0, which doesn't tell us why it happened. Did the hook go in at the wrong angle? Did the gripper open too early?
 
 ![Frames from the failed run at 9, 13 and 27 seconds. Arrows point back from the zero reward to two decisions worth testing: hook angle and release timing.](/long-horizon-credit-assignment/crane-credit.webp)
 
-I checked 517 completed episodes with recorded motor commands across several models and task versions. All 76 successes threaded the hook on time. But of the 197 episodes that threaded it on time, **only 39% succeeded**. Threading was necessary but not sufficient. An intermediate reward for threading would give the same bonus to a hook that stays in place and one that slips out under tension.
+Rewarding the robot for threading the hook seems like an obvious fix. But across 517 episodes, 197 threaded the hook on time and **only 39% of those succeeded**. The bonus would pay the same for a hook that holds and a hook that slips out.
 
-In a different scene (level 3, seed 2000003), two controllers written by GPT-6.1 Sol threaded the hook just **65 milliseconds apart**, both around the nine-second mark. One sent the open command at 9.66 seconds, well before the hoist started. Its hook never supported the load. The other waited until 18 seconds, two seconds into the lift. Its hook supported the load for nearly 18 seconds.
+Two controllers written by GPT-6.1 Sol show the difference. In the same scene (not the one in the video), they threaded the hook just **65 milliseconds apart**, around the nine-second mark. The first opened the gripper at 9.66 seconds, and its hook never carried the load. The second waited until 18 seconds, two seconds after the hoist started, and its hook held.
 
-I tried just the attribution step offline. I gave a language model excerpts from both controllers and summaries of their motor commands up to the start of the hoist. It knew both hooks had gone through the eye and only one run succeeded. Before revealing which one, I asked it to weight the decisions it thought mattered in each run.
+I gave a language model code snippets and motor command summaries from both runs, up to the 16-second mark. It knew that only one had succeeded, but not which one. I asked it to weight the decisions in each. This is a simplified version of the paper's method: I fixed the four decisions in advance, hid the outcome from the model and didn't train a policy.
 
-For the successful run, the model gave **more weight to keeping the gripper closed than to threading the hook**. Its explanation was that holding the hook steady until the cable tightened might keep it from drifting out of the eye.
-
-Each band shows how much of the final reward would move back to that decision.
+For the successful controller, it put **more weight on keeping the gripper closed than on threading the hook**, since a steady hook is less likely to slip out while the cable tightens:
 
 ![The reward of 1 at 40 seconds splits into 0.10 for grasping, 0.10 for approaching, 0.35 for threading and 0.45 for holding. Only the hold comes after 12 seconds.](/long-horizon-credit-assignment/crane-reward.svg)
 
-At 12 seconds, the robot has already threaded the hook. Only the reward for holding it at 15.98 seconds is still ahead. The episode still earns 1, but the undiscounted return from that point falls from 1 to 0.45.
+The weights sum to 1, so with just one level of decomposition they are also the reward shares. Holding the hook is the only one that takes place after 12 seconds.
 
-The 16-second cutoff excludes the release at 18 seconds, even if it mattered.
+The decomposition changes how the reward influences each action. Instead of weighting every action by the final reward \(R\), we weight it by the reward that still remains to be collected, \(\tilde G_t\):
 
-On the failed run, the model gave the early release a weight of 0.35. Multiplying 0.35 by zero gives zero. Redistributing the reward alone can't penalize the early release.
+$$
+\begin{gathered}
+\hat g = \sum_{t=0}^{T-1} \bigl(\tilde G_t - \tilde V(s_t)\bigr)\,\nabla_\theta \log \pi_\theta(a_t \mid s_t) \\
+\tilde G_t = \sum_{k=t}^{T-1} \tilde r_k
+\end{gathered}
+$$
+
+where \(\tilde r_k\) is the decomposed reward at step \(k\), and \(\tilde V\) is a baseline trained on the decomposed rewards. By 12 seconds the hook is already inserted, and only the last share, the hold, is left. So \(\tilde G_t\) is 0.45 instead of 1, but the episode still gets a reward of 1 in total. By the time the gripper opens at 18 seconds, \(\tilde G_t = 0\), because the language model did not see past 16 seconds.
+
+For the first controller, the model assigned the early opening of the gripper a weight of 0.35. But since the episode has reward \(m = 0\), all the shares are also zero. With a reward of 0 for failure, decomposition can't single out the early opening. The weights can only tell us where to look.
 
 ## Conclusion
 
-The model flagged the early release as a possible reason the lift failed. The two controllers also approached the eye differently, so the comparison alone can't tell us whether waiting longer helped.
+The two controllers also approached the eye differently, so comparing them doesn't prove that the early release caused the failure. To test it, I replayed the first controller's failed run in the simulator and changed the release time.
 
-In simulation, we can replay the failed lift from the same state with identical arm commands, changing only when the gripper opens: at 9.66 seconds or at 18 seconds. Across scenes, the difference in success rates would measure the effect of delaying release.
+When I delayed only the gripper opening, from 9.66 to 18 seconds, the run still failed. The arm starts retracting about a second after the original release, so it dragged the hook along and pulled it out of the eye. When I delayed both the release and the retraction, the run succeeded, and the hook held the load for almost 18 seconds.
+
+I repeated this on all 33 failed runs from the latest version of the task that threaded the hook on time but released it before the hoist started. Delaying only the gripper opening rescued **1 out of 33**. Delaying the release and the retraction together rescued **24 out of 33**. I also replayed every run exactly as recorded, and each one gave the same result as the original.
+
+The images below show the run with the 9.66-second release, replayed in all three ways. The numbers count the successful replays across all 33 failed runs.
+
+![Three replays of one failed run at 12 and 36 seconds. As recorded, and with only the release delayed, the hook ends up empty. With the arm waiting too, the hook lifts the load. Across all 33 failed runs, the three versions succeed in 0, 1 and 24.](/long-horizon-credit-assignment/crane-replay.webp)
+
+The replays support the event the model flagged, but changing that single action was rarely enough. The release and the retraction needed to change together. In this task, credit belonged to a sequence of actions, not a single one.
+
+The replays used fixed motor commands, so the controllers could not respond to the change. They show that with better timing, most of these lifts could have been successful. Whether this is a good signal for training a better policy is another experiment.
