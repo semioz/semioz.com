@@ -75,6 +75,14 @@ print("hi")
   assert.doesNotMatch(html, /\|---\|---\|---\|/);
 });
 
+test("LaTeX renders as inline or display math without changing code or prices", () => {
+  const html = renderMarkdown("For \\(x < y\\), pay $2 or $3. `\\(x\\)`\n\n$$\n\\frac{x}{y}\n$$");
+  assert.equal(html.match(/class="katex"/g)?.length, 2);
+  assert.match(html, /class="katex-display"/);
+  assert.match(html, /<mfrac>/);
+  assert.match(html, /pay \$2 or \$3\. <code>\\\(x\\\)<\/code>/);
+});
+
 test("articles generate Contents from Markdown headings and retain wide images", async () => {
   const root = await mkdtemp(join(tmpdir(), "semihb-toc-test-"));
   await mkdir(join(root, "content", "essays"), { recursive: true });

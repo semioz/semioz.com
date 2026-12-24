@@ -257,6 +257,8 @@ h1 {
 .prose img.diagram[src="/kinetic-gym/workshop-architecture.png"] { width: min(1240px, 100vw - 48px); }
 :root[data-theme="light"] .prose img.diagram { filter: invert(1) hue-rotate(180deg); }
 .prose code { background: var(--panel); border: 1px solid var(--line); border-radius: 4px; color: var(--strong); padding: .1em .3em; }
+.prose .katex-display { color: var(--strong); margin: 1.5rem 0; overflow-x: auto; padding: .25em 0; }
+.prose .katex-display > .katex { font-size: clamp(.9375rem, 4.3vw, 1.4rem); min-width: max-content; }
 .prose pre {
   background: var(--panel);
   border: 1px solid var(--line);

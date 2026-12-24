@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="988.972328pt" height="320.832pt" viewBox="0 0 988.972328 320.832" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-11-25T10:53:40.788274</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.10.7, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 320.832
+L 988.972328 320.832
+L 988.972328 -0
+L 0 -0
+z
+" style="fill: #fcfcfb"/>
+  </g>
+  <g id="axes_1">
+   <g id="text_1">
+    <text style="font-size: 10.5px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #0b0b0b" x="116.28" y="97.673829" transform="rotate(-0 116.28 97.673829)">observation</text>
+   </g>
+   <g id="text_2">
+    <text style="font-size: 9px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #52514e" x="116.28" y="110.501301" transform="rotate(-0 116.28 110.501301)">context only (first observation)</text>
+   </g>
+   <g id="text_3">
+    <g id="patch_2">
+     <path d="M 290.376 108.7516
+L 970.972328 108.7516
+Q 974.797328 108.7516 974.797328 104.9266
+L 974.797328 96.418631
+Q 974.797328 92.593631 970.972328 92.593631
+L 290.376 92.593631
+Q 286.551 92.593631 286.551 96.418631
+L 286.551 104.9266
+Q 286.551 108.7516 290.376 108.7516
+z
+" style="fill: #fcfcfb; stroke: #898781; stroke-width: 2; stroke-linejoin: miter"/>
+    </g>
+    <text style="font-size: 8.5px; font-family: 'DejaVu Sans Mono', 'Bitstream Vera Sans Mono', 'Computer Modern Typewriter', 'Andale Mono', 'Nimbus Mono L', 'Courier New', 'Courier', 'Fixed', 'Terminal', monospace; text-anchor: start; fill: #0b0b0b" x="290.376" y="102.922459" transform="rotate(-0 290.376 102.922459)">{"gripper_xyz":[1.346,0.749,0.414],"object_xyz":[1.208,0.604,0.425],"object_velocity":[0.0,-0.0,0.001],"goal_xyz":[1.44,0.873,0.425]}</text>
+   </g>
+   <g id="text_4">
+    <text style="font-size: 10.5px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #0b0b0b" x="116.28" y="141.621522" transform="rotate(-0 116.28 141.621522)">action</text>
+   </g>
+   <g id="text_5">
+    <text style="font-size: 9px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #52514e" x="116.28" y="154.363915" transform="rotate(-0 116.28 154.363915)">RL: policy gradient</text>
+   </g>
+   <g id="text_6">
+    <g id="patch_3">
+     <path d="M 290.376 152.581089
+L 356.900453 152.581089
+Q 360.725453 152.581089 360.725453 148.756089
+L 360.725453 140.484526
+Q 360.725453 136.659526 356.900453 136.659526
+L 290.376 136.659526
+Q 286.551 136.659526 286.551 140.484526
+L 286.551 148.756089
+Q 286.551 152.581089 290.376 152.581089
+z
+" style="fill: #fcfcfb; stroke: #2a78d6; stroke-width: 2; stroke-linejoin: miter"/>
+    </g>
+    <text style="font-size: 8.5px; font-family: 'DejaVu Sans Mono', 'Bitstream Vera Sans Mono', 'Computer Modern Typewriter', 'Andale Mono', 'Nimbus Mono L', 'Courier New', 'Courier', 'Fixed', 'Terminal', monospace; text-anchor: start; fill: #0b0b0b" x="290.376" y="146.988355" transform="rotate(-0 290.376 146.988355)">[0.0,0.0,1.0]</text>
+   </g>
+   <g id="text_7">
+    <text style="font-size: 10.5px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #0b0b0b" x="116.28" y="185.569214" transform="rotate(-0 116.28 185.569214)">observation</text>
+   </g>
+   <g id="text_8">
+    <text style="font-size: 9px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #52514e" x="116.28" y="198.396686" transform="rotate(-0 116.28 198.396686)">ECHO: predict it (cross-entropy)</text>
+   </g>
+   <g id="text_9">
+    <g id="patch_4">
+     <path d="M 290.376 196.646984
+L 970.972328 196.646984
+Q 974.797328 196.646984 974.797328 192.821984
+L 974.797328 184.314016
+Q 974.797328 180.489016 970.972328 180.489016
+L 290.376 180.489016
+Q 286.551 180.489016 286.551 184.314016
+L 286.551 192.821984
+Q 286.551 196.646984 290.376 196.646984
+z
+" style="fill: #fcfcfb; stroke: #eb6834; stroke-width: 2; stroke-linejoin: miter"/>
+    </g>
+    <text style="font-size: 8.5px; font-family: 'DejaVu Sans Mono', 'Bitstream Vera Sans Mono', 'Computer Modern Typewriter', 'Andale Mono', 'Nimbus Mono L', 'Courier New', 'Courier', 'Fixed', 'Terminal', monospace; text-anchor: start; fill: #0b0b0b" x="290.376" y="190.817844" transform="rotate(-0 290.376 190.817844)">{"gripper_xyz":[1.345,0.749,0.444],"object_xyz":[1.208,0.604,0.425],"object_velocity":[0.0,-0.0,0.002],"goal_xyz":[1.44,0.873,0.425]}</text>
+   </g>
+   <g id="text_10">
+    <text style="font-size: 10.5px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #0b0b0b" x="116.28" y="229.516906" transform="rotate(-0 116.28 229.516906)">action</text>
+   </g>
+   <g id="text_11">
+    <text style="font-size: 9px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #52514e" x="116.28" y="242.2593" transform="rotate(-0 116.28 242.2593)">RL: policy gradient</text>
+   </g>
+   <g id="text_12">
+    <g id="patch_5">
+     <path d="M 290.376 240.476474
+L 356.900453 240.476474
+Q 360.725453 240.476474 360.725453 236.651474
+L 360.725453 228.379911
+Q 360.725453 224.554911 356.900453 224.554911
+L 290.376 224.554911
+Q 286.551 224.554911 286.551 228.379911
+L 286.551 236.651474
+Q 286.551 240.476474 290.376 240.476474
+z
+" style="fill: #fcfcfb; stroke: #2a78d6; stroke-width: 2; stroke-linejoin: miter"/>
+    </g>
+    <text style="font-size: 8.5px; font-family: 'DejaVu Sans Mono', 'Bitstream Vera Sans Mono', 'Computer Modern Typewriter', 'Andale Mono', 'Nimbus Mono L', 'Courier New', 'Courier', 'Fixed', 'Terminal', monospace; text-anchor: start; fill: #0b0b0b" x="290.376" y="234.883739" transform="rotate(-0 290.376 234.883739)">[0.0,0.0,1.0]</text>
+   </g>
+   <g id="text_13">
+    <text style="font-size: 10.5px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #0b0b0b" x="116.28" y="273.464599" transform="rotate(-0 116.28 273.464599)">observation</text>
+   </g>
+   <g id="text_14">
+    <text style="font-size: 9px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #52514e" x="116.28" y="286.29207" transform="rotate(-0 116.28 286.29207)">ECHO: predict it (cross-entropy)</text>
+   </g>
+   <g id="text_15">
+    <g id="patch_6">
+     <path d="M 290.376 284.542369
+L 970.972328 284.542369
+Q 974.797328 284.542369 974.797328 280.717369
+L 974.797328 272.2094
+Q 974.797328 268.3844 970.972328 268.3844
+L 290.376 268.3844
+Q 286.551 268.3844 286.551 272.2094
+L 286.551 280.717369
+Q 286.551 284.542369 290.376 284.542369
+z
+" style="fill: #fcfcfb; stroke: #eb6834; stroke-width: 2; stroke-linejoin: miter"/>
+    </g>
+    <text style="font-size: 8.5px; font-family: 'DejaVu Sans Mono', 'Bitstream Vera Sans Mono', 'Computer Modern Typewriter', 'Andale Mono', 'Nimbus Mono L', 'Courier New', 'Courier', 'Fixed', 'Terminal', monospace; text-anchor: start; fill: #0b0b0b" x="290.376" y="278.713228" transform="rotate(-0 290.376 278.713228)">{"gripper_xyz":[1.345,0.749,0.477],"object_xyz":[1.208,0.604,0.425],"object_velocity":[0.0,-0.0,0.001],"goal_xyz":[1.44,0.873,0.425]}</text>
+   </g>
+  </g>
+  <g id="text_16">
+   <text style="font-weight: 700; font-size: 15px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #0b0b0b" x="18" y="28.710937" transform="rotate(-0 18 28.710937)">Which tokens train on what</text>
+  </g>
+  <g id="text_17">
+   <text style="font-size: 11px; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', 'DejaVu Sans'; text-anchor: start; fill: #52514e" x="18" y="47.568312" transform="rotate(-0 18 47.568312)">One FetchPush rollout: sensor readings in, end-effector moves out</text>
+  </g>
+ </g>
+</svg>

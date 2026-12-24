@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 410" width="820" height="442" role="img" aria-labelledby="title desc">
+  <title id="title">How the pilot would redistribute one successful lift's reward</title>
+  <desc id="desc">The reward of 1 at 40 seconds splits into four bands proportional to the model's weights. Grasp, approach and threading account for 0.55 before 12 seconds. Holding accounts for the remaining 0.45.</desc>
+  <style>
+    svg { --paper:#141311; --ink:#ebdbb2; --past:#b9ab95; --future:#72d2bf }
+    @media (prefers-color-scheme:light) {
+      svg { --paper:#faf7f0; --ink:#272623; --past:#756753; --future:#0c7066 }
+    }
+    text { text-anchor:middle; fill:var(--ink); font:500 26px system-ui,sans-serif; font-variant-numeric:tabular-nums }
+    .values text { font-weight:700; font-size:32px }
+    .hold { fill:var(--future) }
+    .bracket { fill:none; stroke-width:2.5; stroke-linecap:round }
+  </style>
+  <rect width="760" height="410" fill="var(--paper)"/>
+  <text x="380" y="47">Reward at 40 s: <tspan font-weight="700">1.00</tspan></text>
+  <g fill="var(--past)">
+    <g opacity=".42" stroke="var(--paper)" stroke-width="2">
+      <path d="M180 75C180 146 63 140 63 219H103C103 140 220 146 220 75Z"/>
+      <path d="M220 75C220 146 225 140 225 219H265C265 140 260 146 260 75Z"/>
+      <path d="M260 75C260 146 346 140 346 219H486C486 140 400 146 400 75Z"/>
+      <path class="hold" d="M400 75C400 146 548 140 548 219H728C728 140 580 146 580 75Z"/>
+    </g>
+    <path fill="var(--ink)" d="M180 65h400v12H180z"/>
+    <path d="M63 210h40v11H63zM225 210h40v11h-40zM346 210h140v11H346z"/>
+    <path class="hold" d="M548 210h180v11H548z"/>
+  </g>
+  <g class="values">
+    <text x="83" y="263">0.10</text>
+    <text x="245" y="263">0.10</text>
+    <text x="416" y="263">0.35</text>
+    <text class="hold" x="638" y="263">0.45</text>
+  </g>
+  <text x="83" y="298">Grasp</text>
+  <text x="245" y="298">Approach</text>
+  <text x="416" y="298">Thread</text>
+  <text x="638" y="298">Hold</text>
+  <path class="bracket" stroke="var(--past)" d="M31 322v12h467v-12"/>
+  <path class="bracket" stroke="var(--future)" d="M536 322v12h193v-12"/>
+  <text x="265" y="378"><tspan font-weight="700">0.55</tspan> before 12 s</text>
+  <text class="hold" x="633" y="378"><tspan font-weight="700">0.45</tspan> after 12 s</text>
+</svg>

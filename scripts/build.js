@@ -4,6 +4,7 @@ import { cp, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { basename, dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import hljs from "highlight.js";
+import katex from "katex";
 import workshopCatalog from "../static/kinetic-gym/families.json" with { type: "json" };
 import passkResults from "../static/kinetic-gym/results.json" with { type: "json" };
 
@@ -31,7 +32,11 @@ export function renderMarkdown(markdown) {
 
   const flushParagraph = () => {
     if (!paragraph.length) return;
-    blocks.push(`<p>${renderInline(paragraph.join(" "))}</p>`);
+    const text = paragraph.join(" ");
+    const equation = text.match(/^\$\$(.+)\$\$$/);
+    blocks.push(equation
+      ? katex.renderToString(equation[1].trim(), { displayMode: true })
+      : `<p>${renderInline(text)}</p>`);
     paragraph.length = 0;
   };
 
@@ -646,6 +651,12 @@ export async function buildSite({ rootDir = process.cwd(), outDir = join(rootDir
   resolvedPosts.sort((a, b) => (b.date?.getTime() || 0) - (a.date?.getTime() || 0));
   const publishedPosts = resolvedPosts.filter((post) => !post.draft);
 
+  if (resolvedPosts.some((post) => post.html.includes('class="katex"'))) {
+    const dist = dirname(fileURLToPath(import.meta.resolve("katex")));
+    await cp(join(dist, "katex.min.css"), join(outDir, "katex/katex.min.css"));
+    await cp(join(dist, "fonts"), join(outDir, "katex/fonts"), { recursive: true });
+  }
+
   const about = await readContentFile(join(contentDir, "about.md"));
   await writeFile(join(outDir, "search-index.json"), JSON.stringify(publishedPosts.map((post) => ({
     title: post.title,
@@ -858,6 +869,7 @@ function layout({ title, description, main, stylesheet = "/styles.css", noindex 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800${preview.type === "article" ? "&amp;family=Merriweather:ital,opsz,wght@0,18..144,400..800;1,18..144,400..800" : ""}&amp;display=swap">
+  ${main.includes('class="katex"') ? '<link rel="stylesheet" href="/katex/katex.min.css">' : ""}
   <link rel="stylesheet" href="${escapeAttr(stylesheet)}">
 </head>
 <body>
@@ -1043,18 +1055,18 @@ function renderTable(headers, rows) {
 }
 
 function renderInline(value) {
-  const codeTokens = [];
-  const html = escapeHtml(value.replace(/\bI'm\b/g, "I’m"))
-    .replace(/`([^`]+)`/g, (_, code) => {
-      const index = codeTokens.push(`<code>${code}</code>`) - 1;
-      return `@@CODE_${index}@@`;
-    })
+  const tokens = [];
+  const text = value.replace(/`([^`]+)`|\\\((.+?)\\\)/g, (_, code, math) => {
+    const token = code ? `<code>${escapeHtml(code)}</code>` : katex.renderToString(math);
+    return `@@INLINE_${tokens.push(token) - 1}@@`;
+  });
+  const html = escapeHtml(text.replace(/\bI'm\b/g, "I’m"))
     .replace(/!\[([^\]]*)\]\(([^)\s]+)( &quot;diagram&quot;)?\)/g, (_, alt, src, diagram) => `<img src="${src}" alt="${alt}"${diagram ? ' class="diagram"' : ""}>`)
     .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, '<a href="$2">$1</a>')
     .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
     .replace(/__([^_]+)__/g, "<strong>$1</strong>");
 
-  return html.replace(/@@CODE_(\d+)@@/g, (_, index) => codeTokens[Number(index)]);
+  return html.replace(/@@INLINE_(\d+)@@/g, (_, index) => tokens[Number(index)]);
 }
 
 function escapeHtml(value) {
