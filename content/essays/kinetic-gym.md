@@ -2,7 +2,6 @@
 title: "KineticGym: real-time robot control with coding agents"
 description: "Can coding agents control robots while physics keeps running?"
 date: 2026-12-08T12:00:00+00:00
-image: /kinetic-gym/conveyor-sol-hd-poster.jpg
 draft: false
 topics:
   - robotics
