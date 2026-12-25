@@ -53,7 +53,7 @@ In this run, the hook slips out of the eye by 14 seconds. The reward is 0, which
 
 Rewarding the robot for threading the hook seems like an obvious fix. But across 517 episodes, 197 threaded the hook on time and **only 39% of those succeeded**. The bonus would pay the same for a hook that holds and a hook that slips out.
 
-Two controllers written by GPT-6.1 Sol show the difference. In the same scene (not the one in the video), they threaded the hook just **65 milliseconds apart**, around the nine-second mark. The first opened the gripper at 9.66 seconds, and its hook never carried the load. The second waited until 18 seconds, two seconds after the hoist started, and its hook held.
+In KineticGym, a coding agent doesn't move the robot directly. It writes a **controller**, a Python program that reads the sensors and moves the arm. Two controllers written by GPT-6.1 Sol show the difference. In the same scene (not the one in the video), they threaded the hook just **65 milliseconds apart**, around the nine-second mark. The first opened the gripper at 9.66 seconds, and its hook never carried the load. The second waited until 18 seconds, two seconds after the hoist started, and its hook held.
 
 I gave a language model code snippets and motor command summaries from both runs, up to the 16-second mark. It knew that only one had succeeded, but not which one. I asked it to weight the decisions in each. This is a simplified version of the paper's method: I fixed the four decisions in advance, hid the outcome from the model and didn't train a policy.
 
@@ -76,15 +76,29 @@ where \(\tilde r_k\) is the decomposed reward at step \(k\), and \(\tilde V\) is
 
 For the first controller, the model assigned the early opening of the gripper a weight of 0.35. But since the episode has reward \(m = 0\), all the shares are also zero. With a reward of 0 for failure, decomposition can't single out the early opening. The weights can only tell us where to look.
 
+One way around this is to ask for values instead of weights. [LVRL](https://arxiv.org/abs/2610.15840) shows a language model the whole run, including how it ended, and asks for the chance of success at each step. The credit for an action is how much that chance changed. If half the attempts at a task succeed, the credit in a failed run adds up to \(0 - 0.5 = -0.5\), so an early release can get the blame. It has been tested on software agents and a text-based grid world, not robots.
+
+## How do robots handle this today?
+
+In 2026, it remains hard to handle very long tasks. In October, a technique called [RoboLongR](https://arxiv.org/abs/2610.33863) averaged 31.8% success across 18 simulated long-horizon tasks, the best of the methods it was compared with. But that only beats the second-place result by 9.2 points! Most of the robot learning community does not use language models to split up the reward.
+
+Instead, they typically use approaches like these:
+
+- **Learn a value function:** Physical Intelligence's [π*0.6](https://arxiv.org/abs/2511.14759) system tries to learn how many steps it will take to solve a task, and heavily penalizes failure. The actions that improve this estimate of "steps to go" are considered positive, and the policy is trained to generate more of them.
+- **Reward progress:** [SARM](https://arxiv.org/abs/2509.25358) tries to estimate what phase of the task the robot is in and how far along it is. [PACE](https://arxiv.org/abs/2608.15026) does similar phase estimation to reward individual steps.
+- **Decrease the horizon:** Many of the policies generate a [batch of actions](https://arxiv.org/abs/2507.07969) at a time. If our delivery robot chose half a second worth of actions at a time instead of individual steps, its 30,000 actions would be compressed into 1,200 decisions.
+
+In addition, it's not ideal to fully trust what a language model says about the weights of different events. There's a paper called [CreditBench](https://arxiv.org/abs/2612.35807) which replays traces of data analysis agents, and compares the actual importance of the individual events in those traces to what a language model would predict. None of the language models can accurately recover how important events actually are, and when the results are hidden (as in my experiment) most of them can't even beat random guessing at determining whether an event is good or bad.
+
+This means that I should probably treat the 0.45 figure for the hook-holding event as a prediction instead of a measurement. But that's still useful, as long as the prediction can be tested. In the [MAGMA-GEN](https://arxiv.org/abs/2609.20056) system for robots, a model predicts what went wrong in a failed attempt, and suggests a way to fix it. The fix is accepted only if the re-execution from the same state is better. This is very similar to the next thing I tried!
+
 ## Conclusion
 
-The two controllers also approached the eye differently, so comparing them doesn't prove that the early release caused the failure. To test it, I replayed the first controller's failed run in the simulator and changed the release time.
+The release time wasn't the only difference between Sol's two controllers. They also moved the hook toward the eye differently, so comparing them doesn't prove that the early release caused the failure. To test it, I replayed the failed run in the simulator with a later release, at 18 seconds instead of 9.66.
 
-When I delayed only the gripper opening, from 9.66 to 18 seconds, the run still failed. The arm starts retracting about a second after the original release, so it dragged the hook along and pulled it out of the eye. When I delayed both the release and the retraction, the run succeeded, and the hook held the load for almost 18 seconds.
+It still failed: the arm starts retracting about a second after the original release, so it pulled the hook out of the eye. When I delayed the retraction too, the run succeeded.
 
-I repeated this on all 33 failed runs from the latest version of the task that threaded the hook on time but released it before the hoist started. Delaying only the gripper opening rescued **1 out of 33**. Delaying the release and the retraction together rescued **24 out of 33**. I also replayed every run exactly as recorded, and each one gave the same result as the original.
-
-The images below show the run with the 9.66-second release, replayed in all three ways. The numbers count the successful replays across all 33 failed runs.
+I repeated this on all 33 failed runs from the latest version of the task that threaded the hook on time but released it before the hoist started. Delaying only the release rescued **1 out of 33**. Delaying both rescued **24 out of 33**. Replaying the runs unchanged gave the original result every time.
 
 ![Three replays of one failed run at 12 and 36 seconds. As recorded, and with only the release delayed, the hook ends up empty. With the arm waiting too, the hook lifts the load. Across all 33 failed runs, the three versions succeed in 0, 1 and 24.](/long-horizon-credit-assignment/crane-replay.webp)
 
