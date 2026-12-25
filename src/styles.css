@@ -203,23 +203,23 @@ body:has(.search-dialog[open]) { overflow: hidden; }
 
 @media (hover: hover) and (min-width: 721px) and (prefers-reduced-motion: no-preference) {
   .post-row:is(:hover, :focus-visible) {
-    .art-step { animation: art-appear .2s calc(var(--i) * 70ms) both; }
-    .art-sun { animation: art-sunrise .7s .85s cubic-bezier(.2, .8, .3, 1) both; }
-    .art-credit { animation: art-appear .3s 1.6s both; }
-    .art-arm { animation: art-reach .5s .1s cubic-bezier(.3, 0, .2, 1) both; transform-origin: 126px 54px; }
-    .art-rise { animation: art-rise .3s calc(var(--i) * 90ms) cubic-bezier(.2, .8, .3, 1) both; }
-    .art-drop { animation: art-drop .45s .6s cubic-bezier(.5, 0, .8, .6) both; }
-    .art-late { animation: art-appear .4s .5s both; }
-    .art-evict { animation: art-evict .7s .15s cubic-bezier(.3, 0, .2, 1) both; }
+    .art-step { animation: art-appear .15s calc(var(--i) * 45ms) both; }
+    .art-reward { animation: art-grow .4s 1s cubic-bezier(.2, .8, .3, 1) both; transform-origin: 150px 50px; }
+    .art-credit { animation: art-grow .5s 1.4s cubic-bezier(.2, .8, .3, 1) both; }
+    .art-arm { animation: art-reach .6s cubic-bezier(.4, 0, .2, 1) both; transform-origin: 126px 47px; }
+    .art-ghost { animation: art-appear .2s calc(var(--i) * 100ms) both; }
+    .art-mid { --from: 33px; }
+    .art-top { --from: 68px; }
+    .art-evict { --from: 33px; }
+    .art-mid, .art-top, .art-evict { animation: art-lift .8s .1s cubic-bezier(.3, 0, .2, 1) both; }
+    .art-guide, .art-late { animation: art-appear .4s .5s both; }
   }
 }
 
 @keyframes art-appear { from { opacity: 0; } }
-@keyframes art-sunrise { from { transform: translateY(48px); } }
-@keyframes art-reach { from { transform: rotate(75deg); } }
-@keyframes art-rise { from { opacity: 0; transform: translateY(12px); } }
-@keyframes art-drop { from { opacity: 0; transform: translateY(-60px); } }
-@keyframes art-evict { from { transform: translateY(47px); } }
+@keyframes art-grow { from { opacity: 0; transform: scaleY(0); } }
+@keyframes art-reach { from { transform: rotate(85deg); } }
+@keyframes art-lift { from { transform: translateY(var(--from)); } }
 
 .article {
   font-size: .94rem;
